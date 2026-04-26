@@ -18,6 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 ?>
 <!DOCTYPE html>
 <html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
     <h2>Creare Cont</h2>
     <?php if(isset($error)) echo "<p style='color:red'>$error</p>"; ?>

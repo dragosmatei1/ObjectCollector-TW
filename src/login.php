@@ -18,6 +18,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 ?>
 <!DOCTYPE html>
 <html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
     <h2>Autentificare</h2>
     <?php if(isset($error)) echo "<p style='color:red'>$error</p>"; ?>

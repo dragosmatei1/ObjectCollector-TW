@@ -16,6 +16,10 @@ $collections = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html>
+<head>
+    <title>Index</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 <body>
     <h1>Salut, <?= htmlspecialchars($_SESSION['username']) ?>!</h1>
     <a href="logout.php">Logout</a> | <a href="stats.php">Statistici</a>
