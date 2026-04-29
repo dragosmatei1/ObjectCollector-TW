@@ -2,7 +2,6 @@
 require 'config.php';
 if (!isset($_SESSION['user_id'])) header("Location: login.php");
 
-// Luăm top 10 categorii
 $stmt = $pdo->query("SELECT itemCategory, COUNT(*) as total FROM items GROUP BY itemCategory ORDER BY total DESC LIMIT 10");
 $rankings = $stmt->fetchAll();
 ?>

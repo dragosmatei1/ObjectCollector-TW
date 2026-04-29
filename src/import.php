@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['csv_file'])) {
     $file = $_FILES['csv_file']['tmp_name'];
     
     if (($handle = fopen($file, "r")) !== FALSE) {
-        fgetcsv($handle); // Sărim peste header
+        fgetcsv($handle);
         $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry) VALUES (?, ?, ?, ?, ?)");
         
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {

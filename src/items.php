@@ -8,13 +8,11 @@ if (!isset($_SESSION['user_id'])) {
 
 $colId = $_GET['id'] ?? 0;
 
-// Logica pentru adăugare obiect nou
 if (isset($_POST['add_item'])) {
     $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry) VALUES (?, ?, ?, ?, ?)");
     $stmt->execute([$colId, $_POST['itemName'], $_POST['itemCategory'], $_POST['marketValue'], $_POST['originCountry']]);
 }
 
-// Logica de căutare multi-criterială
 $query = "SELECT * FROM items WHERE collectionId = ?";
 $params = [$colId];
 
@@ -39,11 +37,11 @@ $items = $stmt->fetchAll();
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <a href="index.php">înapoi la Colecții</a>
+    <a href="index.php">Înapoi la Colecții</a>
     <h2>Gestionare Obiecte</h2>
 
     <fieldset>
-        <legend>Căutare filtrată</legend>
+        <legend>Căutare</legend>
         <form method="get">
             <input type="hidden" name="id" value="<?= $colId ?>">
             <input type="text" name="category" placeholder="Categorie" value="<?= $_GET['category'] ?? '' ?>">
