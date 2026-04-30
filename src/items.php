@@ -40,6 +40,12 @@ $items = $stmt->fetchAll();
     <a href="index.php">Înapoi la Colecții</a>
     <h2>Gestionare Obiecte</h2>
 
+    <?php if (isset($_GET['msg']) && $_GET['msg'] == 'Import-reusit'): ?>
+        <div style="background-color: #d4edda; color: #155724; padding: 10px; border: 1px solid #c3e6cb; border-radius: 5px; margin-bottom: 15px;">
+            ✅ Datele din fișierul CSV au fost importate cu succes în baza de date!
+        </div>
+    <?php endif; ?>
+
     <fieldset>
         <legend>Căutare</legend>
         <form method="get">
@@ -60,8 +66,18 @@ $items = $stmt->fetchAll();
         <button type="submit" name="add_item">Salvează</button>
     </form>
 
+    <fieldset style="margin-top: 20px; border: 1px dashed #3498db;">
+    <legend>Importă obiecte din CSV</legend>
+    <form action="import.php" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="collectionId" value="<?= $colId ?>">
+        <label>Alege fișierul .csv:</label>
+        <input type="file" name="csv_file" accept=".csv" required>
+        <button type="submit">Încarcă și Importă</button>
+    </form>
+    </fieldset>
+
     <hr>
-    <table border="1">
+    <table>
         <tr>
             <th>Nume</th>
             <th>Categorie</th>

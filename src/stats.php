@@ -15,7 +15,7 @@ $rankings = $stmt->fetchAll();
     <a href="index.php">Înapoi la Dashboard</a>
     <h1>Clasament Categorii Populare</h1>
     
-    <table border="1">
+    <table>
         <tr>
             <th>Categorie</th>
             <th>Număr Obiecte</th>
