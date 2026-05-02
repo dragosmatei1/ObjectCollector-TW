@@ -22,7 +22,12 @@ $collections = $stmt->fetchAll();
 </head>
 <body>
     <h1>Salut, <?= htmlspecialchars($_SESSION['username']) ?>!</h1>
-    <a href="logout.php">Logout</a> | <a href="stats.php">Statistici</a>
+    
+    <div class = "menu">
+        <a href="stats.php">Statistici</a>
+        <span style="margin: 0 10px;">|</span>
+        <a href="logout.php">Logout</a>
+    </div>
 
     <h3>Creează o colecție nouă</h3>
     <form method="post">
@@ -37,6 +42,9 @@ $collections = $stmt->fetchAll();
         <?php foreach ($collections as $c): ?>
             <li>
                 <strong><?= htmlspecialchars($c['collectionName']) ?></strong>
+                <p style="font-size: 0.9em; color: #666; margin: 5px 0;">
+                    <?= htmlspecialchars($c['collectionDescription'] ?? 'Fără descriere') ?>
+                </p>
                 <a href="items.php?id=<?= $c['collectionId'] ?>">Vezi obiecte</a>
             </li>
         <?php endforeach; ?>

@@ -24,7 +24,10 @@ elseif ($type === 'pdf') {
     $pdf->Cell(0,10,"Raport Inventar - Colectia #$colId",0,1,'C');
     $pdf->Ln(10);
     $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(60,10,'Nume',1); $pdf->Cell(40,10,'Categorie',1); $pdf->Cell(40,10,'Valoare',1); $pdf->Ln();
+    $pdf->Cell(60,10,'Nume',1); 
+    $pdf->Cell(40,10,'Categorie',1);
+    $pdf->Cell(40,10,'Valoare',1);
+    $pdf->Ln();
     $pdf->SetFont('Arial','',12);
     foreach ($items as $i) {
         $pdf->Cell(60,10,$i['itemName'],1);

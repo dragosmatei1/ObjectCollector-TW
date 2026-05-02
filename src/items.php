@@ -46,43 +46,46 @@ $items = $stmt->fetchAll();
         </div>
     <?php endif; ?>
 
-    <fieldset>
-        <legend>Căutare</legend>
-        <form method="get">
-            <input type="hidden" name="id" value="<?= $colId ?>">
-            <input type="text" name="category" placeholder="Categorie" value="<?= $_GET['category'] ?? '' ?>">
-            <input type="text" name="country" placeholder="Țară" value="<?= $_GET['country'] ?? '' ?>">
-            <button type="submit">Filtrează</button>
-            <a href="items.php?id=<?= $colId ?>">Resetează</a>
-        </form>
-    </fieldset>
+    <div class = "forms-container">
+        <fieldset>
+            <legend>Căutare</legend>
+            <form method="get">
+                <input type="hidden" name="id" value="<?= $colId ?>">
+                <input type="text" name="category" placeholder="Categorie" value="<?= $_GET['category'] ?? '' ?>">
+                <input type="text" name="country" placeholder="Țară" value="<?= $_GET['country'] ?? '' ?>">
+                <button type="submit">Filtrează</button>
+                <a href="items.php?id=<?= $colId ?>">Resetează</a>
+            </form>
+        </fieldset>
 
-    <h3>Adaugă Obiect</h3>
-    <form method="post">
-        <input type="text" name="itemName" placeholder="Nume obiect" required>
-        <input type="text" name="itemCategory" placeholder="Categorie" required>
-        <input type="number" step="0.01" name="marketValue" placeholder="Valoare">
-        <input type="text" name="originCountry" placeholder="Țara">
-        <button type="submit" name="add_item">Salvează</button>
-    </form>
+        <div class = "add-container">
+            <h3>Adaugă Obiect</h3>
+            <form method="post">
+                <input type="text" name="itemName" placeholder="Nume obiect" required>
+                <input type="text" name="itemCategory" placeholder="Categorie" required>
+                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață">
+                <input type="text" name="originCountry" placeholder="Țara Origine">
+                <button type="submit" name="add_item">Salvează</button>
+            </form>
+        </div>
 
-    <fieldset style="margin-top: 20px; border: 1px dashed #3498db;">
-    <legend>Importă obiecte din CSV</legend>
-    <form action="import.php" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="collectionId" value="<?= $colId ?>">
-        <label>Alege fișierul .csv:</label>
-        <input type="file" name="csv_file" accept=".csv" required>
-        <button type="submit">Încarcă și Importă</button>
-    </form>
-    </fieldset>
+        <fieldset>
+            <legend>Importă obiecte din CSV</legend>
+                <form action="import.php" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="collectionId" value="<?= $colId ?>">
+                    <label>Alege fișierul .csv:</label>
+                    <input type="file" name="csv_file" accept=".csv" required>
+                    <button type="submit">Încarcă și Importă</button>
+                </form>
+        </fieldset>
+    </div>
 
-    <hr>
     <table>
         <tr>
             <th>Nume</th>
             <th>Categorie</th>
-            <th>Valoare</th>
-            <th>Țara</th>
+            <th>Valoare Piață</th>
+            <th>Țara Origine</th>
         </tr>
         <?php foreach ($items as $item): ?>
         <tr>
@@ -95,7 +98,10 @@ $items = $stmt->fetchAll();
     </table>
 
     <br>
-    <a href="export.php?type=csv&id=<?= $colId ?>">Export CSV</a> | 
+    <div class="export-links">
+        <a href="export.php?type=csv&id=<?= $colId ?>">Export CSV</a> 
+        <span style="margin: 0 10px;">|</span>
     <a href="export.php?type=pdf&id=<?= $colId ?>">Export PDF</a>
+</div>
 </body>
 </html>

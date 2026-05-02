@@ -1,10 +1,7 @@
-/* Design General */
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
     background-color: #f0f2f5;
     color: #333;
-    margin: 0;
-    padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -14,21 +11,39 @@ body {
     background: #fff;
     padding: 30px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     width: 100%;
     max-width: 800px;
 }
 
-/* Titluri și Link-uri */
-h1, h2, h3 { color: #2c3e50; }
-a { color: #3498db; text-decoration: none; font-weight: 500; }
-a:hover { text-decoration: underline; }
+.forms-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 30px;
+}
 
-/* Formulare (Login, Register, Add) */
+h1, h2, h3 { 
+    color: #2c3e50;
+}
+
+a { 
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover { 
+    text-decoration: underline;
+}
+
 form {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 7px;
     margin-bottom: 20px;
 }
 
@@ -45,6 +60,7 @@ textarea {
 
 button {
     padding: 12px;
+    margin-top: 10px;
     background-color: #2ecc71;
     color: white;
     border: none;
@@ -55,10 +71,15 @@ button {
     transition: background 0.3s;
 }
 
-button:hover { background-color: #27ae60; }
-button[name="add_collection"], button[name="add_item"] { background-color: #3498db; }
+button:hover { 
+    background-color: #27ae60; 
+}
 
-/* Tabele (Dashboard, Items, Stats) */
+button[name="add_collection"], 
+button[name="add_item"] { 
+    background-color: #3498db; 
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -79,18 +100,18 @@ th {
     font-size: 13px;
 }
 
-tr:hover { background-color: #f9f9f9; }
+tr:hover { 
+    background-color: #f9f9f9; 
+}
 
-/* Utilitare */
-.error { color: #e74c3c; font-weight: bold; }
-.success { color: #27ae60; font-weight: bold; }
-.btn-export {
-    display: inline-block;
-    padding: 8px 15px;
-    background: #9b59b6;
-    color: white;
-    border-radius: 4px;
-    margin-right: 5px;
+.error { 
+    color: #e74c3c;
+    font-weight: bold; 
+}
+
+.success { 
+    color: #27ae60;
+    font-weight: bold; 
 }
 
 .rss-box {
