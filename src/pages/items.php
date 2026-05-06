@@ -13,11 +13,21 @@ if (isset($_POST['add_item'])) {
     if (!empty($_FILES['itemImage']['name'])) {
         $uploadDir = '../uploads/';
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-        $ext = pathinfo($_FILES['itemImage']['name'], PATHINFO_EXTENSION);
-        $fileName = uniqid('item_', true) . '.' . $ext;
-        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-        if (in_array(strtolower($ext), $allowed)) {
-            move_uploaded_file($_FILES['itemImage']['tmp_name'], $uploadDir . $fileName);
+        $ext = strtolower(pathinfo($_FILES['itemImage']['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
+        if (in_array($ext, $allowed)) {
+            $tmpPath = $_FILES['itemImage']['tmp_name'];
+            $fileName = uniqid('item_', true) . '.png';
+            $destPath = $uploadDir . $fileName;
+
+            // Convert to PNG using GD
+            $gd = match($ext) {
+                'jpg', 'jpeg' => imagecreatefromjpeg($tmpPath),
+                'png'         => imagecreatefrompng($tmpPath),
+                'gif'         => imagecreatefromgif($tmpPath),
+            };
+            imagepng($gd, $destPath);
+            imagedestroy($gd);
             $imagePath = 'uploads/' . $fileName;
         }
     }
