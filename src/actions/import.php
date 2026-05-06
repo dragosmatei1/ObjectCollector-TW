@@ -6,11 +6,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['csv_file'])) {
     $file = $_FILES['csv_file']['tmp_name'];
     
     if (($handle = fopen($file, "r")) !== FALSE) {
-        fgetcsv($handle);
-        $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry) VALUES (?, ?, ?, ?, ?)");
+        fgetcsv($handle); // skip header row
+        $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry, usagePeriod, itemHistory, hasOriginalLabel) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
-            $stmt->execute([$colId, $data[0], $data[1], $data[2], $data[3]]);
+            $stmt->execute([
+                $colId,
+                $data[0],           // itemName
+                $data[1],           // itemCategory
+                $data[2] ?: null,   // marketValue
+                $data[3],           // originCountry
+                $data[4],           // usagePeriod
+                $data[5],           // itemHistory
+                $data[6] == '1' ? 1 : 0  // hasOriginalLabel
+            ]);
         }
         fclose($handle);
         header("Location: ../pages/items.php?id=$colId&msg=Import-reusit");
