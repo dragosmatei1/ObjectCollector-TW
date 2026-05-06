@@ -9,8 +9,32 @@ if (!isset($_SESSION['user_id'])) {
 $colId = $_GET['id'] ?? 0;
 
 if (isset($_POST['add_item'])) {
-    $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry) VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([$colId, $_POST['itemName'], $_POST['itemCategory'], $_POST['marketValue'], $_POST['originCountry']]);
+    $imagePath = null;
+    if (!empty($_FILES['itemImage']['name'])) {
+        $uploadDir = '../uploads/';
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+        $ext = pathinfo($_FILES['itemImage']['name'], PATHINFO_EXTENSION);
+        $fileName = uniqid('item_', true) . '.' . $ext;
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (in_array(strtolower($ext), $allowed)) {
+            move_uploaded_file($_FILES['itemImage']['tmp_name'], $uploadDir . $fileName);
+            $imagePath = 'uploads/' . $fileName;
+        }
+    }
+    $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry, usagePeriod, itemHistory, hasOriginalLabel, itemImagePath) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->execute([
+        $colId,
+        $_POST['itemName'],
+        $_POST['itemCategory'],
+        $_POST['marketValue'] ?: null,
+        $_POST['originCountry'],
+        $_POST['usagePeriod'],
+        $_POST['itemHistory'],
+        isset($_POST['hasOriginalLabel']) ? 1 : 0,
+        $imagePath
+    ]);
+    header("Location: ../pages/items.php?id=$colId");
+    exit;
 }
 
 $query = "SELECT * FROM items WHERE collectionId = ?";
@@ -60,18 +84,23 @@ $items = $stmt->fetchAll();
 
         <div class = "add-container">
             <h3>Adaugă Obiect</h3>
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 <input type="text" name="itemName" placeholder="Nume obiect" required>
                 <input type="text" name="itemCategory" placeholder="Categorie" required>
                 <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață">
                 <input type="text" name="originCountry" placeholder="Țara Origine">
+                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)">
+                <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"></textarea>
+                <label><input type="checkbox" name="hasOriginalLabel"> Are eticheta originală</label>
+                <label>Imagine obiect:</label>
+                <input type="file" name="itemImage" accept="image/*">
                 <button type="submit" name="add_item">Salvează</button>
             </form>
         </div>
 
         <fieldset>
             <legend>Importă obiecte din CSV</legend>
-                <form action="import.php" method="post" enctype="multipart/form-data">
+                <form action="../actions/import.php" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="collectionId" value="<?= $colId ?>">
                     <label>Alege fișierul .csv:</label>
                     <input type="file" name="csv_file" accept=".csv" required>
@@ -82,17 +111,29 @@ $items = $stmt->fetchAll();
 
     <table>
         <tr>
+            <th>Imagine</th>
             <th>Nume</th>
             <th>Categorie</th>
             <th>Valoare Piață</th>
             <th>Țara Origine</th>
+            <th>Perioadă</th>
+            <th>Etichetă</th>
         </tr>
         <?php foreach ($items as $item): ?>
         <tr>
+            <td>
+                <?php if (!empty($item['itemImagePath'])): ?>
+                    <img src="/ObjectCollector-TW/src/<?= htmlspecialchars($item['itemImagePath']) ?>" alt="Imagine" style="width:60px;height:60px;object-fit:cover;border-radius:4px;">
+                <?php else: ?>
+                    <span style="color:#aaa;">—</span>
+                <?php endif; ?>
+            </td>
             <td><?= htmlspecialchars($item['itemName']) ?></td>
             <td><?= htmlspecialchars($item['itemCategory']) ?></td>
-            <td><?= $item['marketValue'] ?></td>
-            <td><?= htmlspecialchars($item['originCountry']) ?></td>
+            <td><?= $item['marketValue'] ? $item['marketValue'] . ' RON' : '—' ?></td>
+            <td><?= htmlspecialchars($item['originCountry'] ?? '—') ?></td>
+            <td><?= htmlspecialchars($item['usagePeriod'] ?? '—') ?></td>
+            <td><?= $item['hasOriginalLabel'] ? '✅' : '❌' ?></td>
         </tr>
         <?php endforeach; ?>
     </table>
