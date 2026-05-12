@@ -8,7 +8,11 @@ if (!isset($_SESSION['user_id'])) {
 
 $colId = $_GET['id'] ?? 0;
 
+$addError = null;
 if (isset($_POST['add_item'])) {
+    if (empty($_POST['itemName']) || empty($_POST['itemCategory']) || empty($_POST['marketValue'])) {
+        $addError = 'Numele, categoria si valoarea de piata sunt obligatorii.';
+    } else {
     $imagePath = null;
     if (!empty($_FILES['itemImage']['name'])) {
         $uploadDir = '../uploads/';
@@ -45,6 +49,7 @@ if (isset($_POST['add_item'])) {
     ]);
     header("Location: ../pages/items.php?id=$colId");
     exit;
+    } // end else (validation passed)
 }
 
 $query = "SELECT * FROM items WHERE collectionId = ?";
@@ -94,14 +99,17 @@ $items = $stmt->fetchAll();
 
         <div class = "add-container">
             <h3>Adaugă Obiect</h3>
+            <?php if ($addError): ?>
+                <p style="color:red;"><?= htmlspecialchars($addError) ?></p>
+            <?php endif; ?>
             <form method="post" enctype="multipart/form-data">
-                <input type="text" name="itemName" placeholder="Nume obiect" required>
-                <input type="text" name="itemCategory" placeholder="Categorie" required>
-                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață">
-                <input type="text" name="originCountry" placeholder="Țara Origine">
-                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)">
-                <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"></textarea>
-                <label><input type="checkbox" name="hasOriginalLabel"> Are eticheta originală</label>
+                <input type="text" name="itemName" placeholder="Nume obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
+                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
+                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
+                <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>">
+                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>">
+                <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
+                <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Are eticheta originală</label>
                 <label>Imagine obiect:</label>
                 <input type="file" name="itemImage" accept="image/*">
                 <button type="submit" name="add_item">Salvează</button>
