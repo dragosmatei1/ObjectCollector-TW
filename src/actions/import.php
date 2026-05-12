@@ -6,8 +6,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['csv_file'])) {
     $file = $_FILES['csv_file']['tmp_name'];
     
     if (($handle = fopen($file, "r")) !== FALSE) {
-        fgetcsv($handle); // skip header row
-        $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry, usagePeriod, itemHistory, hasOriginalLabel) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        fgetcsv($handle);
+        $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry, usagePeriod, itemHistory, hasOriginalLabel, itemImagePath) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
         
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
             $stmt->execute([
@@ -18,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['csv_file'])) {
                 $data[3],           // originCountry
                 $data[4],           // usagePeriod
                 $data[5],           // itemHistory
-                $data[6] == '1' ? 1 : 0  // hasOriginalLabel
+                ($data[6] == '1' || strtolower($data[6]) == 'da') ? 1 : 0,  // hasOriginalLabel
+                $data[7] ?? null    // itemImagePath
             ]);
         }
         fclose($handle);

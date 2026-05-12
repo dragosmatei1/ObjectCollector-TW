@@ -28,7 +28,6 @@ if (isset($_POST['add_item'])) {
             $fileName = uniqid('item_', true) . '.png';
             $destPath = $uploadDir . $fileName;
 
-            // Convert to PNG using GD
             $gd = match($ext) {
                 'jpg', 'jpeg' => imagecreatefromjpeg($tmpPath),
                 'png'         => imagecreatefrompng($tmpPath),
@@ -53,12 +52,16 @@ if (isset($_POST['add_item'])) {
     ]);
     header("Location: ../pages/items.php?id=$colId");
     exit;
-    } // end else (validation passed)
+    }
 }
 
 $query = "SELECT * FROM items WHERE collectionId = ?";
 $params = [$colId];
 
+if (!empty($_GET['name'])) {
+    $query .= " AND itemName = ?";
+    $params[] = $_GET['name'];
+}
 if (!empty($_GET['category'])) {
     $query .= " AND itemCategory LIKE ?";
     $params[] = "%" . $_GET['category'] . "%";
@@ -66,6 +69,18 @@ if (!empty($_GET['category'])) {
 if (!empty($_GET['country'])) {
     $query .= " AND originCountry = ?";
     $params[] = $_GET['country'];
+}
+if (!empty($_GET['value'])) {
+    $query .= " AND marketValue = ?";
+    $params[] = $_GET['value'];
+}
+if (isset($_GET['perioada'])) {
+    $query .= " AND usagePeriod = ?";
+    $params[] = $_GET['perioada'];
+}
+if (isset($_GET['eticheta'])) {
+    $query .= " AND hasOriginalLabel = ?";
+    $params[] = $_GET['eticheta'];
 }
 
 $stmt = $pdo->prepare($query);
@@ -85,7 +100,7 @@ $items = $stmt->fetchAll();
 
     <?php if (isset($_GET['msg']) && $_GET['msg'] == 'Import-reusit'): ?>
         <div style="background-color: #d4edda; color: #155724; padding: 10px; border: 1px solid #c3e6cb; border-radius: 5px; margin-bottom: 15px;">
-            ✅ Datele din fișierul CSV au fost importate cu succes în baza de date!
+            Datele din fișierul CSV au fost importate cu succes în baza de date!
         </div>
     <?php endif; ?>
 
@@ -94,8 +109,15 @@ $items = $stmt->fetchAll();
             <legend>Căutare</legend>
             <form method="get">
                 <input type="hidden" name="id" value="<?= $colId ?>">
+                <input type="text" name="name" placeholder="Denumire Obiect" value="<?= $_GET['name'] ?? '' ?>">
                 <input type="text" name="category" placeholder="Categorie" value="<?= $_GET['category'] ?? '' ?>">
+                <input type="text" name="value" placeholder="Valoare Piață(RON)" value="<?= $_GET['value'] ?? '' ?>">
                 <input type="text" name="country" placeholder="Țară" value="<?= $_GET['country'] ?? '' ?>">
+                <input type="text" name="period" placeholder="Perioadă utilizare" value="<?= $_GET['period'] ?? '' ?>">
+                <label>
+                    <input type="checkbox" name="eticheta" value="1" <?= isset($_GET['eticheta']) ? 'checked' : '' ?>>
+                    Etichetă originală
+                </label>
                 <button type="submit">Filtrează</button>
                 <a href="../pages/items.php?id=<?= $colId ?>">Resetează</a>
             </form>
@@ -107,9 +129,9 @@ $items = $stmt->fetchAll();
                 <p style="color:red;"><?= htmlspecialchars($addError) ?></p>
             <?php endif; ?>
             <form method="post" enctype="multipart/form-data">
-                <input type="text" name="itemName" placeholder="Nume obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
+                <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
                 <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
-                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
+                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață(RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
                 <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>">
                 <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>">
                 <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
@@ -134,11 +156,11 @@ $items = $stmt->fetchAll();
     <table>
         <tr>
             <th>Imagine</th>
-            <th>Nume</th>
+            <th>Denumire Obiect</th>
             <th>Categorie</th>
             <th>Valoare Piață</th>
             <th>Țara Origine</th>
-            <th>Perioadă</th>
+            <th>Perioadă Utilizare</th>
             <th>Etichetă</th>
             <th>Detalii</th>
         </tr>

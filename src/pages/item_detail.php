@@ -12,7 +12,6 @@ if (!$itemId) {
     exit;
 }
 
-// Handle edit form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_item'])) {
     $imagePath = $_POST['currentImagePath'] ?: null;
 
@@ -56,7 +55,7 @@ $stmt->execute([$itemId]);
 $item = $stmt->fetch();
 
 if (!$item) {
-    echo "Obiectul nu a fost gasit.";
+    echo "Obiectul nu a fost găsit.";
     exit;
 }
 
@@ -72,10 +71,13 @@ $editMode = isset($_GET['edit']);
 <body>
 
     <div class="menu">
-        <a href="../pages/items.php?id=<?= $item['collectionId'] ?>">← Inapoi la colectie</a>
+        <a href="../pages/items.php?id=<?= $item['collectionId'] ?>">← Înapoi la colecții</a>
         <?php if (!$editMode): ?>
             <span style="margin: 0 10px;">|</span>
-            <a href="?id=<?= $itemId ?>&edit=1">✏️ Editeaza</a>
+            <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
+        <?php else: ?>
+            <span style="margin: 0 10px;">|</span>
+            <a href="?id=<?= $itemId ?>">Anulează</a>
         <?php endif; ?>
     </div>
 
@@ -85,38 +87,31 @@ $editMode = isset($_GET['edit']);
     <?php if ($editMode): ?>
 
         <div class="add-container">
-            <h3>Editeaza Obiect</h3>
+            <h3>Editează Obiect</h3>
             <form method="post" enctype="multipart/form-data">
                 <input type="hidden" name="currentImagePath" value="<?= htmlspecialchars($item['itemImagePath'] ?? '') ?>">
 
-                <label>Nume obiect</label>
-                <input type="text" name="itemName" value="<?= htmlspecialchars($item['itemName']) ?>" required>
+                <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($item['itemName']) ?>" required>
 
-                <label>Categorie</label>
-                <input type="text" name="itemCategory" value="<?= htmlspecialchars($item['itemCategory'] ?? '') ?>">
+                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($item['itemCategory'] ?? '') ?>">
 
-                <label>Valoare Piata (RON)</label>
-                <input type="number" step="0.01" name="marketValue" value="<?= $item['marketValue'] ?>">
+                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piața (RON)" value="<?= $item['marketValue'] ?>">
 
-                <label>Tara Origine</label>
-                <input type="text" name="originCountry" value="<?= htmlspecialchars($item['originCountry'] ?? '') ?>">
+                <input type="text" name="originCountry" placeholder="Tară Origine" value="<?= htmlspecialchars($item['originCountry'] ?? '') ?>">
 
-                <label>Perioada Utilizare</label>
-                <input type="text" name="usagePeriod" value="<?= htmlspecialchars($item['usagePeriod'] ?? '') ?>">
+                <input type="text" name="usagePeriod" placeholder="Perioadă Utilizare" value="<?= htmlspecialchars($item['usagePeriod'] ?? '') ?>">
 
-                <label>Istoric</label>
-                <textarea name="itemHistory" rows="4"><?= htmlspecialchars($item['itemHistory'] ?? '') ?></textarea>
+                <textarea name="itemHistory" placeholder="Istoric" rows="4"><?= htmlspecialchars($item['itemHistory'] ?? '') ?></textarea>
 
-                <label><input type="checkbox" name="hasOriginalLabel" <?= $item['hasOriginalLabel'] ? 'checked' : '' ?>> Are eticheta originala</label>
+                <label><input type="checkbox" name="hasOriginalLabel" <?= $item['hasOriginalLabel'] ? 'checked' : '' ?>> Etichetă originală</label>
 
-                <label>Imagine (lasa gol pentru a pastra imaginea curenta)</label>
+                <label>Imagine Nouă</label>
                 <?php if (!empty($item['itemImagePath'])): ?>
                     <img src="/ObjectCollector-TW/src/<?= htmlspecialchars($item['itemImagePath']) ?>" style="width:80px;height:80px;object-fit:cover;border-radius:4px;display:block;margin-bottom:8px;">
                 <?php endif; ?>
                 <input type="file" name="itemImage" accept="image/jpeg,image/png,image/gif">
 
-                <button type="submit" name="edit_item">Salveaza modificarile</button>
-                <a href="?id=<?= $itemId ?>" style="margin-left:12px;">Anuleaza</a>
+                <button type="submit" name="edit_item">Salvează modificările</button>
             </form>
         </div>
 
@@ -128,7 +123,7 @@ $editMode = isset($_GET['edit']);
                 <?php if (!empty($item['itemImagePath'])): ?>
                     <img src="/ObjectCollector-TW/src/<?= htmlspecialchars($item['itemImagePath']) ?>" alt="Imagine">
                 <?php else: ?>
-                    <div class="no-image">Fara imagine</div>
+                    <div class="no-image">Fără imagine</div>
                 <?php endif; ?>
             </div>
 
@@ -139,19 +134,19 @@ $editMode = isset($_GET['edit']);
                         <td><?= htmlspecialchars($item['itemCategory'] ?? '—') ?></td>
                     </tr>
                     <tr>
-                        <th>Valoare Piata</th>
+                        <th>Valoare Piată</th>
                         <td><?= $item['marketValue'] ? $item['marketValue'] . ' RON' : '—' ?></td>
                     </tr>
                     <tr>
-                        <th>Tara Origine</th>
+                        <th>Țară Origine</th>
                         <td><?= htmlspecialchars($item['originCountry'] ?? '—') ?></td>
                     </tr>
                     <tr>
-                        <th>Perioada Utilizare</th>
+                        <th>Perioadă Utilizare</th>
                         <td><?= htmlspecialchars($item['usagePeriod'] ?? '—') ?></td>
                     </tr>
                     <tr>
-                        <th>Eticheta Originala</th>
+                        <th>Etichetă Originală</th>
                         <td><?= $item['hasOriginalLabel'] ? '✅ Da' : '❌ Nu' ?></td>
                     </tr>
                     <?php if (!empty($item['itemHistory'])): ?>
