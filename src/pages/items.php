@@ -1,6 +1,10 @@
 <?php
 require '../config/config.php';
 
+header("Cache-Control: no-store, no-cache, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit;
@@ -164,5 +168,18 @@ $items = $stmt->fetchAll();
         <span style="margin: 0 10px;">|</span>
     <a href="../actions/export.php?type=pdf&id=<?= $colId ?>">Export PDF</a>
 </div>
+<script>
+    window.addEventListener('pageshow', function(e) {
+        if (e.persisted) {
+            document.querySelectorAll('.add-container form input, .add-container form textarea').forEach(function(el) {
+                if (el.type === 'checkbox') {
+                    el.checked = false;
+                } else {
+                    el.value = '';
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>
