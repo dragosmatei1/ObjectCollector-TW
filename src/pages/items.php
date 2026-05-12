@@ -128,6 +128,7 @@ $items = $stmt->fetchAll();
             <th>Țara Origine</th>
             <th>Perioadă</th>
             <th>Etichetă</th>
+            <th>Detalii</th>
         </tr>
         <?php foreach ($items as $item): ?>
         <tr>
@@ -144,6 +145,7 @@ $items = $stmt->fetchAll();
             <td><?= htmlspecialchars($item['originCountry'] ?? '—') ?></td>
             <td><?= htmlspecialchars($item['usagePeriod'] ?? '—') ?></td>
             <td><?= $item['hasOriginalLabel'] ? '✅' : '❌' ?></td>
+            <td><a href="../pages/item_detail.php?id=<?= $item['itemId'] ?>">Vezi detalii</a></td>
         </tr>
         <?php endforeach; ?>
     </table>
