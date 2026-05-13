@@ -50,6 +50,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_item'])) {
     exit;
 }
 
+if (isset($_GET['delete']) && $_GET['delete'] == '1') {
+    $stmtInfo = $pdo->prepare("SELECT collectionId, itemImagePath FROM items WHERE itemId = ?");
+    $stmtInfo->execute([$itemId]);
+    $info = $stmtInfo->fetch();
+
+    if ($info) {
+        if (!empty($info['itemImagePath'])) {
+            $fullPath = '../' . $info['itemImagePath'];
+            if (file_exists($fullPath)) {
+                unlink($fullPath);
+            }
+        }
+        
+        $stmtDel = $pdo->prepare("DELETE FROM items WHERE itemId = ?");
+        $stmtDel->execute([$itemId]);
+
+        header("Location: ../pages/items.php?id=" . $info['collectionId']);
+        exit;
+    }
+}
+
 $stmt = $pdo->prepare("SELECT i.*, c.collectionName FROM items i JOIN collections c ON i.collectionId = c.collectionId WHERE i.itemId = ?");
 $stmt->execute([$itemId]);
 $item = $stmt->fetch();
@@ -75,6 +96,13 @@ $editMode = isset($_GET['edit']);
         <?php if (!$editMode): ?>
             <span style="margin: 0 10px;">|</span>
             <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
+            <span style="margin: 0 10px;">|</span>
+
+            <a href="?id=<?= $itemId ?>&delete=1" 
+                style="color: #e74c3c;" 
+                onclick="return confirm('ATENȚIE: Obiectul va fi șters definitiv! Ești sigur?');">
+                Șterge
+            </a>
         <?php else: ?>
             <span style="margin: 0 10px;">|</span>
             <a href="?id=<?= $itemId ?>">Anulează</a>

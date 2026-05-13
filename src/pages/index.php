@@ -10,6 +10,42 @@ if (isset($_POST['add_collection'])) {
     $stmt->execute([$_SESSION['user_id'], $_POST['name'], $_POST['desc']]);
 }
 
+if (isset($_GET['delete_col'])) {
+    $colToDelete = $_GET['delete_col'];
+    $userId = $_SESSION['user_id'];
+
+    // 1. Verificăm dacă utilizatorul curent este într-adevăr proprietarul colecției
+    $stmtCheck = $pdo->prepare("SELECT collectionId FROM collections WHERE collectionId = ? AND userId = ?");
+    $stmtCheck->execute([$colToDelete, $userId]);
+    
+    if ($stmtCheck->fetch()) {
+        // 2. Preluăm căile imaginilor tuturor obiectelor din această colecție
+        $stmtImgs = $pdo->prepare("SELECT itemImagePath FROM items WHERE collectionId = ?");
+        $stmtImgs->execute([$colToDelete]);
+        $images = $stmtImgs->fetchAll();
+
+        // 3. Ștergem fizic fiecare imagine de pe disc
+        foreach ($images as $img) {
+            if (!empty($img['itemImagePath'])) {
+                $filePath = '../' . $img['itemImagePath'];
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+            }
+        }
+
+        // 4. Ștergem obiectele din baza de date
+        $pdo->prepare("DELETE FROM items WHERE collectionId = ?")->execute([$colToDelete]);
+
+        // 5. Ștergem colecția propriu-zisă
+        $pdo->prepare("DELETE FROM collections WHERE collectionId = ?")->execute([$colToDelete]);
+
+        // 6. Refresh pagină
+        header("Location: index.php");
+        exit;
+    }
+}
+
 $limit = 10; 
 $currentPage = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 if ($currentPage < 1) $currentPage = 1;
@@ -58,6 +94,11 @@ $collections = $stmt->fetchAll();
                     <?= htmlspecialchars($c['collectionDescription'] ?? 'Fără descriere') ?>
                 </p>
                 <a href="../pages/items.php?id=<?= $c['collectionId'] ?>">Vezi obiecte</a>
+                <a href="?delete_col=<?= $c['collectionId'] ?>" 
+                    style="color: #e74c3c; margin-left: 10px;" 
+                    onclick="return confirm('ATENȚIE: Ștergerea colecției va șterge automat și toate obiectele/imaginile din ea! Ești sigur?');">
+                    Șterge Colecția
+                </a>
             </li>
         <?php endforeach; ?>
     </ul>
