@@ -8,9 +8,9 @@ echo '<?xml version="1.0" encoding="UTF-8" ?>';
 ?>
 <rss version="2.0">
 <channel>
-    <title>Collector App - Top Categorii</title>
-    <link>http://localhost/collector/stats.php</link>
-    <description>Cele mai populare categorii de obiecte din sistem</description>
+    <title>Top Categorii</title>
+    <link>http://localhost/ObjectCollector-TW/pages/stats.php</link>
+    <description>Cele mai populare categorii de obiecte </description>
     <?php while($row = $stmt->fetch()): ?>
     <item>
         <title><?= htmlspecialchars($row['itemCategory']) ?></title>

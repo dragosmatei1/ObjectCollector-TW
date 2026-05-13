@@ -70,9 +70,13 @@ if (!empty($_GET['country'])) {
     $query .= " AND originCountry = ?";
     $params[] = $_GET['country'];
 }
-if (!empty($_GET['value'])) {
-    $query .= " AND marketValue = ?";
-    $params[] = $_GET['value'];
+if (!empty($_GET['min_price'])) {
+    $query .= " AND marketValue >= ?";
+    $params[] = $_GET['min_price'];
+}
+if (!empty($_GET['max_price'])) {
+    $query .= " AND marketValue <= ?";
+    $params[] = $_GET['max_price'];
 }
 if (isset($_GET['perioada'])) {
     $query .= " AND usagePeriod = ?";
@@ -125,9 +129,14 @@ $items = $stmt->fetchAll();
                 <input type="hidden" name="id" value="<?= $colId ?>">
                 <input type="text" name="name" placeholder="Denumire Obiect" value="<?= $_GET['name'] ?? '' ?>">
                 <input type="text" name="category" placeholder="Categorie" value="<?= $_GET['category'] ?? '' ?>">
-                <input type="text" name="value" placeholder="Valoare Piață(RON)" value="<?= $_GET['value'] ?? '' ?>">
                 <input type="text" name="country" placeholder="Țară" value="<?= $_GET['country'] ?? '' ?>">
                 <input type="text" name="period" placeholder="Perioadă utilizare" value="<?= $_GET['period'] ?? '' ?>">
+                <div style="margin: 10px 0; display: inline-block; vertical-align: middle;">
+                    <label>Interval preț (RON):</label>
+                    <input type="number" step="0.01" name="min_price" placeholder="Min" style="width: 80px;" value="<?= $_GET['min_price'] ?? '' ?>">
+                    <span> - </span>
+                    <input type="number" step="0.01" name="max_price" placeholder="Max" style="width: 80px;" value="<?= $_GET['max_price'] ?? '' ?>">
+                </div>
                 <label>
                     <input type="checkbox" name="eticheta" value="1" <?= isset($_GET['eticheta']) ? 'checked' : '' ?>>
                     Etichetă originală
@@ -147,7 +156,7 @@ $items = $stmt->fetchAll();
                 <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
                 <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață(RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
                 <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>" required>
-                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
+                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
                 <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
                 <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Are eticheta originală</label>
                 <label>Imagine obiect:</label>
