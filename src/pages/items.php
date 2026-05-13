@@ -145,8 +145,8 @@ $items = $stmt->fetchAll();
         <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px;">
             <strong>Setări Partajare:</strong>
             <a href="?id=<?= $colId ?>&toggle_shared=<?= $isShared ? '0' : '1' ?>" 
-            style="display: inline-block; padding: 5px 10px; background: <?= $isShared ? '#e74c3c' : '#2ecc71' ?>; color: white; border-radius: 4px; margin-left: 10px; text-decoration: none;">
-            <?= $isShared ? 'Privată' : 'Publică' ?>
+            style="display: inline-block; padding: 5px 10px; background: <?= $isShared ? '#2ecc71' : '#e74c3c' ?>; color: white; border-radius: 4px; margin-left: 10px; text-decoration: none;">
+            <?= $isShared ? 'Publică' : 'Privată' ?>
             </a>
 
             <?php if ($isShared): ?>
