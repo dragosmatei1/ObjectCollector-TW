@@ -123,7 +123,7 @@ $editMode = isset($_GET['edit']);
                 <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piața (RON)" value="<?= $item['marketValue'] ?>" required>
                 <input type="text" name="originCountry" placeholder="Tară Origine" value="<?= htmlspecialchars($item['originCountry'] ?? '') ?>" required>
                 <input type="text" name="usagePeriod" placeholder="Perioadă Utilizare" value="<?= htmlspecialchars($item['usagePeriod'] ?? '') ?>" required>
-                <textarea name="itemHistory" placeholder="Istoric" rows="4"><?= htmlspecialchars($item['itemHistory'] ?? '') ?></textarea>
+                <textarea name="itemHistory" placeholder="Istoric" rows="3"><?= htmlspecialchars($item['itemHistory'] ?? '') ?></textarea>
                 <label><input type="checkbox" name="hasOriginalLabel" <?= $item['hasOriginalLabel'] ? 'checked' : '' ?>> Etichetă originală</label>
                 <label>Imagine Nouă</label>
                 <?php if (!empty($item['itemImagePath'])): ?>

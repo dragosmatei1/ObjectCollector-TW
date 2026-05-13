@@ -59,12 +59,12 @@ $query = "SELECT * FROM items WHERE collectionId = ?";
 $params = [$colId];
 
 if (!empty($_GET['name'])) {
-    $query .= " AND itemName = ?";
-    $params[] = $_GET['name'];
+    $query .= " AND itemName LIKE ?";
+    $params[] = $_GET['name'] . "%";
 }
 if (!empty($_GET['category'])) {
     $query .= " AND itemCategory LIKE ?";
-    $params[] = "%" . $_GET['category'] . "%";
+    $params[] = $_GET['category'] . "%";
 }
 if (!empty($_GET['country'])) {
     $query .= " AND originCountry = ?";
@@ -78,7 +78,7 @@ if (!empty($_GET['max_price'])) {
     $query .= " AND marketValue <= ?";
     $params[] = $_GET['max_price'];
 }
-if (isset($_GET['perioada'])) {
+if (!empty($_GET['period'])) {
     $query .= " AND usagePeriod = ?";
     $params[] = $_GET['period'];
 }
@@ -158,7 +158,7 @@ $items = $stmt->fetchAll();
                 <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>" required>
                 <input type="text" name="usagePeriod" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
                 <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
-                <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Are eticheta originală</label>
+                <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Eticheta originală</label>
                 <label>Imagine obiect:</label>
                 <input type="file" name="itemImage" accept="image/*">
                 <button type="submit" name="add_item">Salvează</button>
