@@ -92,7 +92,7 @@ $editMode = isset($_GET['edit']);
 <body>
 
     <div class="menu">
-        <a href="../pages/items.php?id=<?= $item['collectionId'] ?>">← Înapoi la colecții</a>
+        <a href="../pages/items.php?id=<?= $item['collectionId'] ?>">← Înapoi la colecție</a>
         <?php if (!$editMode): ?>
             <span style="margin: 0 10px;">|</span>
             <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
@@ -118,21 +118,13 @@ $editMode = isset($_GET['edit']);
             <h3>Editează Obiect</h3>
             <form method="post" enctype="multipart/form-data">
                 <input type="hidden" name="currentImagePath" value="<?= htmlspecialchars($item['itemImagePath'] ?? '') ?>">
-
                 <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($item['itemName']) ?>" required>
-
-                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($item['itemCategory'] ?? '') ?>">
-
-                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piața (RON)" value="<?= $item['marketValue'] ?>">
-
-                <input type="text" name="originCountry" placeholder="Tară Origine" value="<?= htmlspecialchars($item['originCountry'] ?? '') ?>">
-
-                <input type="text" name="usagePeriod" placeholder="Perioadă Utilizare" value="<?= htmlspecialchars($item['usagePeriod'] ?? '') ?>">
-
+                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($item['itemCategory'] ?? '') ?>" required>
+                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piața (RON)" value="<?= $item['marketValue'] ?>" required>
+                <input type="text" name="originCountry" placeholder="Tară Origine" value="<?= htmlspecialchars($item['originCountry'] ?? '') ?>" required>
+                <input type="text" name="usagePeriod" placeholder="Perioadă Utilizare" value="<?= htmlspecialchars($item['usagePeriod'] ?? '') ?>" required>
                 <textarea name="itemHistory" placeholder="Istoric" rows="4"><?= htmlspecialchars($item['itemHistory'] ?? '') ?></textarea>
-
                 <label><input type="checkbox" name="hasOriginalLabel" <?= $item['hasOriginalLabel'] ? 'checked' : '' ?>> Etichetă originală</label>
-
                 <label>Imagine Nouă</label>
                 <?php if (!empty($item['itemImagePath'])): ?>
                     <img src="/ObjectCollector-TW/src/<?= htmlspecialchars($item['itemImagePath']) ?>" style="width:80px;height:80px;object-fit:cover;border-radius:4px;display:block;margin-bottom:8px;">
