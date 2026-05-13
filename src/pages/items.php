@@ -5,12 +5,31 @@ header("Cache-Control: no-store, no-cache, must-revalidate");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
+$colId = $_GET['id'] ?? 0;
+
+$stmtCol = $pdo->prepare("SELECT * FROM collections WHERE collectionId = ?");
+$stmtCol->execute([$colId]);
+$collection = $stmtCol->fetch();
+
+if (!$collection) {
+    die("Colecția nu a fost găsită.");
+}
+
+$isOwner = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $collection['userId']);
+$isShared = ($collection['isShared'] == 1);
+
+if ($isOwner && isset($_GET['toggle_shared'])) {
+    $newStatus = $_GET['toggle_shared'] == '1' ? 1 : 0;
+    $stmtToggle = $pdo->prepare("UPDATE collections SET isShared = ? WHERE collectionId = ? AND userId = ?");
+    $stmtToggle->execute([$newStatus, $colId, $_SESSION['user_id']]);
+    header("Location: items.php?id=$colId");
     exit;
 }
 
-$colId = $_GET['id'] ?? 0;
+if (!$isOwner && !$isShared) {
+    header("Location: ../auth/login.php");
+    exit;
+}
 
 $addError = null;
 if (isset($_POST['add_item'])) {
@@ -122,6 +141,23 @@ $items = $stmt->fetchAll();
         </div>
     <?php endif; ?>
 
+    <?php if ($isOwner): ?>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px;">
+            <strong>Setări Partajare:</strong>
+            <a href="?id=<?= $colId ?>&toggle_shared=<?= $isShared ? '0' : '1' ?>" 
+            style="display: inline-block; padding: 5px 10px; background: <?= $isShared ? '#e74c3c' : '#2ecc71' ?>; color: white; border-radius: 4px; margin-left: 10px; text-decoration: none;">
+            <?= $isShared ? 'Privată' : 'Publică' ?>
+            </a>
+
+            <?php if ($isShared): ?>
+                <div style="margin-top: 10px;">
+                     <strong>Link de partajare:</strong> 
+                    <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/src/pages/items.php?id=" . $colId ?></code>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <div class = "forms-container">
         <fieldset>
             <legend>Căutare</legend>
@@ -146,35 +182,37 @@ $items = $stmt->fetchAll();
             </form>
         </fieldset>
 
-        <div class = "add-container">
-            <h3>Adaugă Obiect</h3>
-            <?php if ($addError): ?>
-                <p style="color:red;"><?= htmlspecialchars($addError) ?></p>
-            <?php endif; ?>
-            <form method="post" enctype="multipart/form-data">
-                <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
-                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
-                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață(RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
-                <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>" required>
-                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
-                <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
-                <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Eticheta originală</label>
-                <label>Imagine obiect:</label>
-                <input type="file" name="itemImage" accept="image/*">
-                <button type="submit" name="add_item">Salvează</button>
-            </form>
-        </div>
-
-        <fieldset>
-            <legend>Importă obiecte din CSV</legend>
-                <form action="../actions/import.php" method="post" enctype="multipart/form-data">
-                    <input type="hidden" name="collectionId" value="<?= $colId ?>">
-                    <label>Alege fișierul .csv:</label>
-                    <input type="file" name="csv_file" accept=".csv" required>
-                    <button type="submit">Încarcă și Importă</button>
+        <?php if ($isOwner): ?>
+            <div class = "add-container">
+                <h3>Adaugă Obiect</h3>
+                <?php if ($addError): ?>
+                    <p style="color:red;"><?= htmlspecialchars($addError) ?></p>
+                <?php endif; ?>
+                <form method="post" enctype="multipart/form-data">
+                    <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
+                    <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
+                    <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață(RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
+                    <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>" required>
+                    <input type="text" name="usagePeriod" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
+                    <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
+                    <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Eticheta originală</label>
+                    <label>Imagine obiect:</label>
+                    <input type="file" name="itemImage" accept="image/*">
+                    <button type="submit" name="add_item">Salvează</button>
                 </form>
-        </fieldset>
-    </div>
+            </div>
+
+            <fieldset>
+                <legend>Importă obiecte din CSV</legend>
+                    <form action="../actions/import.php" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="collectionId" value="<?= $colId ?>">
+                        <label>Alege fișierul .csv:</label>
+                        <input type="file" name="csv_file" accept=".csv" required>
+                        <button type="submit">Încarcă și Importă</button>
+                    </form>
+            </fieldset>
+        </div>
+    <?php endif; ?>
 
     <table>
         <tr>
