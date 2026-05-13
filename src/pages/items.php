@@ -76,13 +76,27 @@ if (!empty($_GET['value'])) {
 }
 if (isset($_GET['perioada'])) {
     $query .= " AND usagePeriod = ?";
-    $params[] = $_GET['perioada'];
+    $params[] = $_GET['period'];
 }
 if (isset($_GET['eticheta'])) {
     $query .= " AND hasOriginalLabel = ?";
     $params[] = $_GET['eticheta'];
 }
 
+$limit = 10;
+$currentPage = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($currentPage < 1) $currentPage = 1;
+
+$countQuery = str_replace("SELECT *", "SELECT COUNT(*)", $query);
+$stmtCount = $pdo->prepare($countQuery);
+$stmtCount->execute($params);
+$totalItems = $stmtCount->fetchColumn();
+$totalPages = ceil($totalItems / $limit);
+
+if ($currentPage > $totalPages && $totalPages > 0) $currentPage = $totalPages;
+$offset = ($currentPage - 1) * $limit;
+
+$query .= " LIMIT $limit OFFSET $offset";
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
 $items = $stmt->fetchAll();
@@ -132,8 +146,8 @@ $items = $stmt->fetchAll();
                 <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
                 <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
                 <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață(RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
-                <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>">
-                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>">
+                <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>" required>
+                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare (ex: 1990-2000)" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>" required>
                 <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
                 <label><input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>> Are eticheta originală</label>
                 <label>Imagine obiect:</label>
@@ -175,14 +189,26 @@ $items = $stmt->fetchAll();
             </td>
             <td><?= htmlspecialchars($item['itemName']) ?></td>
             <td><?= htmlspecialchars($item['itemCategory']) ?></td>
-            <td><?= $item['marketValue'] ? $item['marketValue'] . ' RON' : '—' ?></td>
-            <td><?= htmlspecialchars($item['originCountry'] ?? '—') ?></td>
-            <td><?= htmlspecialchars($item['usagePeriod'] ?? '—') ?></td>
+            <td><?= $item['marketValue'] . ' RON' ?></td>
+            <td><?= htmlspecialchars($item['originCountry']) ?></td>
+            <td><?= htmlspecialchars($item['usagePeriod']) ?></td>
             <td><?= $item['hasOriginalLabel'] ? '✅' : '❌' ?></td>
             <td><a href="../pages/item_detail.php?id=<?= $item['itemId'] ?>">Vezi detalii</a></td>
         </tr>
         <?php endforeach; ?>
     </table>
+
+    <div class="pagination" style="margin: 20px 0; text-align: center;">
+        <?php if ($currentPage > 1): ?>
+            <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage - 1])) ?>" class="btn-export">« Înapoi</a>
+        <?php endif; ?>
+
+        <span style="margin: 0 15px;">Pagina <?= $currentPage ?> din <?= $totalPages ?: 1 ?></span>
+
+        <?php if ($currentPage < $totalPages): ?>
+            <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage + 1])) ?>" class="btn-export">Înainte »</a>
+        <?php endif; ?>
+    </div>
 
     <br>
     <div class="export-links">

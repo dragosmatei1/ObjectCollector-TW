@@ -10,7 +10,19 @@ if (isset($_POST['add_collection'])) {
     $stmt->execute([$_SESSION['user_id'], $_POST['name'], $_POST['desc']]);
 }
 
-$stmt = $pdo->prepare("SELECT * FROM collections WHERE userId = ?");
+$limit = 10; 
+$currentPage = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+if ($currentPage < 1) $currentPage = 1;
+
+$stmtCount = $pdo->prepare("SELECT COUNT(*) FROM collections WHERE userId = ?");
+$stmtCount->execute([$_SESSION['user_id']]);
+$totalCollections = $stmtCount->fetchColumn();
+$totalPages = ceil($totalCollections / $limit);
+
+if ($currentPage > $totalPages && $totalPages > 0) $currentPage = $totalPages;
+$offset = ($currentPage - 1) * $limit;
+
+$stmt = $pdo->prepare("SELECT * FROM collections WHERE userId = ? LIMIT $limit OFFSET $offset");
 $stmt->execute([$_SESSION['user_id']]);
 $collections = $stmt->fetchAll();
 ?>
@@ -49,5 +61,17 @@ $collections = $stmt->fetchAll();
             </li>
         <?php endforeach; ?>
     </ul>
+
+    <div class="pagination" style="margin: 20px 0; text-align: center;">
+        <?php if ($currentPage > 1): ?>
+            <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage - 1])) ?>" class="btn-export">« Înapoi</a>
+        <?php endif; ?>
+
+        <span style="margin: 0 15px;">Pagina <?= $currentPage ?> din <?= $totalPages ?: 1 ?></span>
+
+        <?php if ($currentPage < $totalPages): ?>
+            <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage + 1])) ?>" class="btn-export">Înainte »</a>
+        <?php endif; ?>
+    </div>
 </body>
 </html>
