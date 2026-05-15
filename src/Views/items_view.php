@@ -1,138 +1,10 @@
-<?php
-require '../config/config.php';
-
-header("Cache-Control: no-store, no-cache, must-revalidate");
-header("Pragma: no-cache");
-header("Expires: 0");
-
-$colId = $_GET['id'] ?? 0;
-
-$stmtCol = $pdo->prepare("SELECT * FROM collections WHERE collectionId = ?");
-$stmtCol->execute([$colId]);
-$collection = $stmtCol->fetch();
-
-if (!$collection) {
-    die("Colecția nu a fost găsită.");
-}
-
-$isOwner = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $collection['userId']);
-$isShared = ($collection['isShared'] == 1);
-
-if ($isOwner && isset($_GET['toggle_shared'])) {
-    $newStatus = $_GET['toggle_shared'] == '1' ? 1 : 0;
-    $stmtToggle = $pdo->prepare("UPDATE collections SET isShared = ? WHERE collectionId = ? AND userId = ?");
-    $stmtToggle->execute([$newStatus, $colId, $_SESSION['user_id']]);
-    header("Location: items.php?id=$colId");
-    exit;
-}
-
-if (!$isOwner && !$isShared) {
-    header("Location: ../auth/login.php");
-    exit;
-}
-
-$addError = null;
-if (isset($_POST['add_item'])) {
-    if (empty($_POST['itemName']) || empty($_POST['itemCategory']) || empty($_POST['marketValue'])) {
-        $addError = 'Numele, categoria si valoarea de piata sunt obligatorii.';
-    } else {
-    $imagePath = null;
-    if (!empty($_FILES['itemImage']['name'])) {
-        $uploadDir = '../uploads/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-        $ext = strtolower(pathinfo($_FILES['itemImage']['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
-        if (in_array($ext, $allowed)) {
-            $tmpPath = $_FILES['itemImage']['tmp_name'];
-            $fileName = uniqid('item_', true) . '.png';
-            $destPath = $uploadDir . $fileName;
-
-            $gd = match($ext) {
-                'jpg', 'jpeg' => imagecreatefromjpeg($tmpPath),
-                'png'         => imagecreatefrompng($tmpPath),
-                'gif'         => imagecreatefromgif($tmpPath),
-            };
-            imagepng($gd, $destPath);
-            imagedestroy($gd);
-            $imagePath = 'uploads/' . $fileName;
-        }
-    }
-    $stmt = $pdo->prepare("INSERT INTO items (collectionId, itemName, itemCategory, marketValue, originCountry, usagePeriod, itemHistory, hasOriginalLabel, itemImagePath) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->execute([
-        $colId,
-        $_POST['itemName'],
-        $_POST['itemCategory'],
-        $_POST['marketValue'] ?: null,
-        $_POST['originCountry'],
-        $_POST['usagePeriod'],
-        $_POST['itemHistory'],
-        isset($_POST['hasOriginalLabel']) ? 1 : 0,
-        $imagePath
-    ]);
-    header("Location: ../pages/items.php?id=$colId");
-    exit;
-    }
-}
-
-$query = "SELECT * FROM items WHERE collectionId = ?";
-$params = [$colId];
-
-if (!empty($_GET['name'])) {
-    $query .= " AND itemName LIKE ?";
-    $params[] = $_GET['name'] . "%";
-}
-if (!empty($_GET['category'])) {
-    $query .= " AND itemCategory LIKE ?";
-    $params[] = $_GET['category'] . "%";
-}
-if (!empty($_GET['country'])) {
-    $query .= " AND originCountry = ?";
-    $params[] = $_GET['country'];
-}
-if (!empty($_GET['min_price'])) {
-    $query .= " AND marketValue >= ?";
-    $params[] = $_GET['min_price'];
-}
-if (!empty($_GET['max_price'])) {
-    $query .= " AND marketValue <= ?";
-    $params[] = $_GET['max_price'];
-}
-if (!empty($_GET['period'])) {
-    $query .= " AND usagePeriod = ?";
-    $params[] = $_GET['period'];
-}
-if (isset($_GET['eticheta'])) {
-    $query .= " AND hasOriginalLabel = ?";
-    $params[] = $_GET['eticheta'];
-}
-
-$limit = 10;
-$currentPage = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-if ($currentPage < 1) $currentPage = 1;
-
-$countQuery = str_replace("SELECT *", "SELECT COUNT(*)", $query);
-$stmtCount = $pdo->prepare($countQuery);
-$stmtCount->execute($params);
-$totalItems = $stmtCount->fetchColumn();
-$totalPages = ceil($totalItems / $limit);
-
-if ($currentPage > $totalPages && $totalPages > 0) $currentPage = $totalPages;
-$offset = ($currentPage - 1) * $limit;
-
-$query .= " LIMIT $limit OFFSET $offset";
-$stmt = $pdo->prepare($query);
-$stmt->execute($params);
-$items = $stmt->fetchAll();
-?>
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>Items</title>
-    <link rel="stylesheet" href="../style.css">
-</head>
+    <link rel="stylesheet" href="style.css"> </head>
 <body>
-    <a href="../pages/index.php">Înapoi la Colecții</a>
+    <a href="index.php">Înapoi la Colecții</a>
     <h2>Gestionare Obiecte</h2>
 
     <?php if (isset($_GET['msg']) && $_GET['msg'] == 'Import-reusit'): ?>
@@ -152,13 +24,13 @@ $items = $stmt->fetchAll();
             <?php if ($isShared): ?>
                 <div style="margin-top: 10px;">
                      <strong>Link de partajare:</strong> 
-                    <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/src/pages/items.php?id=" . $colId ?></code>
+                    <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
                 </div>
             <?php endif; ?>
         </div>
     <?php endif; ?>
 
-    <div class = "forms-container">
+    <div class="forms-container">
         <fieldset>
             <legend>Căutare</legend>
             <form method="get">
@@ -178,12 +50,12 @@ $items = $stmt->fetchAll();
                     Etichetă originală
                 </label>
                 <button type="submit">Filtrează</button>
-                <a href="../pages/items.php?id=<?= $colId ?>">Resetează</a>
+                <a href="items.php?id=<?= $colId ?>">Resetează</a>
             </form>
         </fieldset>
 
         <?php if ($isOwner): ?>
-            <div class = "add-container">
+            <div class="add-container">
                 <h3>Adaugă Obiect</h3>
                 <?php if ($addError): ?>
                     <p style="color:red;"><?= htmlspecialchars($addError) ?></p>
@@ -204,7 +76,7 @@ $items = $stmt->fetchAll();
 
             <fieldset>
                 <legend>Importă obiecte din CSV</legend>
-                    <form action="../actions/import.php" method="post" enctype="multipart/form-data">
+                    <form action="import.php" method="post" enctype="multipart/form-data"> 
                         <input type="hidden" name="collectionId" value="<?= $colId ?>">
                         <label>Alege fișierul .csv:</label>
                         <input type="file" name="csv_file" accept=".csv" required>
@@ -228,20 +100,17 @@ $items = $stmt->fetchAll();
         <?php foreach ($items as $item): ?>
         <tr>
             <td>
-                <?php if (!empty($item['itemImagePath'])): ?>
-                    <img src="/ObjectCollector-TW/src/<?= htmlspecialchars($item['itemImagePath']) ?>" alt="Imagine" style="width:60px;height:60px;object-fit:cover;border-radius:4px;">
+                <?php if (!empty($item->itemImagePath)): ?> <img src="/ObjectCollector-TW/public/<?= htmlspecialchars($item->itemImagePath) ?>" alt="Imagine" style="width:60px;height:60px;object-fit:cover;border-radius:4px;">
                 <?php else: ?>
                     <span style="color:#aaa;">—</span>
                 <?php endif; ?>
             </td>
-            <td><?= htmlspecialchars($item['itemName']) ?></td>
-            <td><?= htmlspecialchars($item['itemCategory']) ?></td>
-            <td><?= $item['marketValue'] . ' RON' ?></td>
-            <td><?= htmlspecialchars($item['originCountry']) ?></td>
-            <td><?= htmlspecialchars($item['usagePeriod']) ?></td>
-            <td><?= $item['hasOriginalLabel'] ? '✅' : '❌' ?></td>
-            <td><a href="../pages/item_detail.php?id=<?= $item['itemId'] ?>">Vezi detalii</a></td>
-        </tr>
+            <td><?= htmlspecialchars($item->itemName) ?></td>
+            <td><?= htmlspecialchars($item->itemCategory) ?></td>
+            <td><?= $item->marketValue ? $item->marketValue . ' RON' : '—' ?></td> <td><?= htmlspecialchars($item->originCountry) ?></td>
+            <td><?= htmlspecialchars($item->usagePeriod) ?></td>
+            <td><?= $item->hasOriginalLabel ? '✅' : '❌' ?></td>
+            <td><a href="item_detail.php?id=<?= $item->itemId ?>">Vezi detalii</a></td> </tr>
         <?php endforeach; ?>
     </table>
 
@@ -259,22 +128,19 @@ $items = $stmt->fetchAll();
 
     <br>
     <div class="export-links">
-        <a href="../actions/export.php?type=csv&id=<?= $colId ?>">Export CSV</a> 
+        <a href="export.php?type=csv&id=<?= $colId ?>">Export CSV</a>
         <span style="margin: 0 10px;">|</span>
-    <a href="../actions/export.php?type=pdf&id=<?= $colId ?>">Export PDF</a>
-</div>
-<script>
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            document.querySelectorAll('.add-container form input, .add-container form textarea').forEach(function(el) {
-                if (el.type === 'checkbox') {
-                    el.checked = false;
-                } else {
-                    el.value = '';
-                }
-            });
-        }
-    });
-</script>
+        <a href="export.php?type=pdf&id=<?= $colId ?>">Export PDF</a>
+    </div>
+    
+    <script>
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) {
+                document.querySelectorAll('.add-container form input, .add-container form textarea').forEach(function(el) {
+                    if (el.type === 'checkbox') { el.checked = false; } else { el.value = ''; }
+                });
+            }
+        });
+    </script>
 </body>
 </html>
