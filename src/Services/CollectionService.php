@@ -2,11 +2,11 @@
 
 class CollectionService {
     private $collectionRepo;
-    private $pdo;
+    private $itemRepo;
 
-    public function __construct($collectionRepo, $pdo) {
+    public function __construct($collectionRepo, $itemRepo) {
         $this->collectionRepo = $collectionRepo;
-        $this->pdo = $pdo;
+        $this->itemRepo = $itemRepo;
     }
 
     public function addCollection($userId, $name, $desc) {
@@ -18,20 +18,18 @@ class CollectionService {
             return false;
         }
 
-        $stmtImgs = $this->pdo->prepare("SELECT itemImagePath FROM items WHERE collectionId = ?");
-        $stmtImgs->execute([$colId]);
-        $images = $stmtImgs->fetchAll();
+        $items = $this->itemRepo->findAllByCollectionId($colId);
 
-        foreach ($images as $img) {
-            if (!empty($img['itemImagePath'])) {
-                $filePath = '../' . $img['itemImagePath'];
+        foreach ($items as $item) {
+            if (!empty($item->itemImagePath)) {
+                $filePath = $item->itemImagePath;
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
             }
         }
 
-        $this->pdo->prepare("DELETE FROM items WHERE collectionId = ?")->execute([$colId]);
+        $this->itemRepo->deleteByCollectionId($colId);
 
         return $this->collectionRepo->delete($colId);
     }

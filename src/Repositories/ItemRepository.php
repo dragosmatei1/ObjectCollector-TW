@@ -93,4 +93,9 @@ class ItemRepository {
         $stmt->execute([$colId]);
         return $stmt->fetchAll(PDO::FETCH_CLASS, 'ItemModel');
     }
+
+    public function deleteByCollectionId($colId) {
+        $stmt = $this->pdo->prepare("DELETE FROM items WHERE collectionId = ?");
+        return $stmt->execute([$colId]);
+    }
 }
