@@ -25,7 +25,7 @@ class ItemService {
     private function uploadAndProcessImage($file) {
         if (empty($file['name'])) return null;
 
-        $uploadDir = '../uploads/';
+        $uploadDir = $_SERVER['DOCUMENT_ROOT'] . '/ObjectCollector-TW/public/uploads/';
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
@@ -50,7 +50,7 @@ class ItemService {
     }
 
     public function getPaginatedItems($colId, $filters, $page) {
-        $limit = 10;
+        $limit = 16;
         $totalItems = $this->itemRepo->countFiltered($colId, $filters);
         $totalPages = ceil($totalItems / $limit);
 

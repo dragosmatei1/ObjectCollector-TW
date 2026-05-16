@@ -7,7 +7,7 @@
 <body>
     <h1>Salut, <?= htmlspecialchars($_SESSION['username']) ?>!</h1>
     
-    <div class="menu">
+    <div class="menu-simple">
         <a href="stats.php">Statistici</a>
         <span style="margin: 0 10px;">|</span>
         <a href="logout.php">Logout</a>
