@@ -7,29 +7,34 @@ class CollectionController {
         $this->collectionService = $collectionService;
     }
 
-    public function index() {
-        if (!isset($_SESSION['user_id'])) {
-            header("Location: ../auth/login.php");
-            exit;
-        }
-
-        $userId = $_SESSION['user_id'];
-
-        if (isset($_POST['add_collection'])) {
-            $this->collectionService->addCollection($userId, $_POST['name'], $_POST['desc']);
-            header("Location: index.php");
-            exit;
-        }
-
-        if (isset($_GET['delete_col'])) {
-            $this->collectionService->deleteCollectionCascade($_GET['delete_col'], $userId);
-            header("Location: index.php");
-            exit;
-        }
-
+    public function listAllApi() {
         $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+        
+        $userId = $_SESSION['user_id'] ?? 0;
+
         $data = $this->collectionService->getPaginatedDashboard($userId, $page);
 
-        return $data;
+        $collections = $data['collections'] ?? [];
+
+        $cleanCollections = [];
+        if (is_array($collections) || is_iterable($collections)) {
+            foreach ($collections as $c) {
+                $cleanCollections[] = [
+                    'collectionId'          => $c->collectionId,
+                    'collectionName'        => $c->collectionName,
+                    'collectionDescription' => $c->collectionDescription
+                ];
+            }
+        }
+
+        $response = [
+            'collections' => $cleanCollections,
+            'currentPage' => (int)($data['currentPage'] ?? 1),
+            'totalPages'  => (int)($data['totalPages'] ?? 1)
+        ];
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response);
+        exit;
     }
 }

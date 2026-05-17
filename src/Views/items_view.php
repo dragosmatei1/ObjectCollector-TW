@@ -7,180 +7,338 @@
 </head>
 <body>
 
-<div class="items-layout">
+    <div class="items-layout">
 
-    <div class="items-topbar">
-        <div class="menu">
-            <a href="index.php">← Înapoi la Colecții</a>
-            <span style="margin: 0 10px;">|</span>
-            <a href="stats.php">Statistici</a>
-            <span style="margin: 0 10px;">|</span>
-            <a href="logout.php">Logout</a>
+        <div class="items-topbar">
+            <div class="menu">
+                <a href="index.php">← Înapoi la Colecții</a>
+                <span style="margin: 0 10px;">|</span>
+                <a href="stats.php">Statistici</a>
+                <span style="margin: 0 10px;">|</span>
+                <a href="logout.php">Logout</a>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <?php if ($isOwner && $isShared): ?>
+                <div class="share-bar">
+                    <strong>Link partajare:</strong>
+                    <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
+                    <a href="?id=<?= $colId ?>&toggle_shared=0" class="badge badge-green">Publică</a>
+                </div>
+            <?php elseif ($isOwner): ?>
+                <div class="share-bar">
+                    <strong>Colecție privată.</strong>
+                    <a href="?id=<?= $colId ?>&toggle_shared=1" class="badge badge-red">Privată</a>
+                </div>
+            <?php endif; ?>
         </div>
 
-        <?php if (isset($_GET['msg']) && $_GET['msg'] == 'Import-reusit'): ?>
-            <div class="alert-success">Datele din fișierul CSV au fost importate cu succes!</div>
-        <?php endif; ?>
+        <div class="items-body">
+        <aside class="sidebar">
 
-        <?php if ($isOwner && $isShared): ?>
-            <div class="share-bar">
-                <strong>Link partajare:</strong>
-                <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
-                <a href="?id=<?= $colId ?>&toggle_shared=0" class="badge badge-green">Publică</a>
+            <div class="sidebar-box">
+                <div class="sidebar-box-title">🔍 Căutare & Filtrare</div>
+                <form id="filter-form">
+                    <input type="text" name="name" placeholder="Denumire Obiect">
+                    <input type="text" name="category" placeholder="Categorie">
+                    <input type="text" name="country" placeholder="Țară">
+                    <input type="text" name="period" placeholder="Perioadă utilizare">
+                    <label class="price-label">Interval preț (RON):</label>
+                    <div class="price-range">
+                        <input type="number" step="0.01" name="min_price" placeholder="Min">
+                        <span>—</span>
+                        <input type="number" step="0.01" name="max_price" placeholder="Max">
+                    </div>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="eticheta" value="1">
+                        Etichetă originală
+                    </label>
+                    <button type="submit">Filtrează</button>
+                    <button type="button">Resetează</button>
+                </form>
             </div>
-        <?php elseif ($isOwner): ?>
-            <div class="share-bar">
-                <strong>Colecție privată.</strong>
-                <a href="?id=<?= $colId ?>&toggle_shared=1" class="badge badge-red">Privată</a>
+
+            <?php if ($isOwner): ?>
+            <div class="sidebar-box">
+                <div class="sidebar-box-title">➕ Adaugă Obiect</div>
+                <form id="add-item-form">
+                    <input type="text" name="itemName" placeholder="Denumire Obiect" required>
+                    <input type="text" name="itemCategory" placeholder="Categorie" required>
+                    <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață (RON)" required>
+                    <input type="text" name="originCountry" placeholder="Țara Origine">
+                    <input type="text" name="usagePeriod" placeholder="Perioadă utilizare">
+                    <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"></textarea>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="hasOriginalLabel" value="1">
+                        Etichetă originală
+                    </label>
+                    <label>Imagine:</label>
+                    <input type="file" name="itemImage" accept="image/jpeg,image/png,image/gif">
+                    <button type="submit">Salvează</button>
+                </form>
             </div>
-        <?php endif; ?>
+
+            <div class="sidebar-box" style="margin-top: 16px;">
+                <div class="sidebar-box-title">📥 Import Date (CSV / JSON)</div>
+
+                <form id="import-csv-form" method="POST" style="margin-bottom: 16px;">
+                    <input type="hidden" name="collectionId" value="<?= $colId ?>">
+                    <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier CSV:</span>
+                    <input type="file" name="csv_file" accept=".csv" required>
+                    <button type="submit" style="margin-top: 4px;">Importă CSV</button>
+                </form>
+
+                <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0;">
+
+                <form id="import-json-form" method="POST">
+                    <input type="hidden" name="collectionId" value="<?= $colId ?>">
+                    <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier JSON:</span>
+                    <input type="file" name="json_file" accept=".json" required>
+                    <button type="submit" style="margin-top: 4px;">Importă JSON</button>
+                </form>
+            </div>
+
+            <div class="export-links" style="margin-top: 16px;">
+                <a href="export.php?type=csv&id=<?= $colId ?>" class="btn-export">⬇ Export CSV</a>
+                <a href="export.php?type=json&id=<?= $colId ?>" class="btn-export">⬇ Export JSON</a>
+                <a href="export.php?type=pdf&id=<?= $colId ?>" class="btn-export">⬇ Export PDF</a>
+            </div>
+            <?php endif; ?>
+
+        </aside>
+
+        <main class="items-main">
+            <div id="items-grid-container"></div>
+            <div id="pagination-container" class="pagination" style="margin: 20px 0; text-align: center;"></div>
+        </main>
+        </div>
     </div>
 
-    <div class="items-body">
-    <aside class="sidebar">
+    <script>
+        // 1. Inițializăm variabilele globale necesare
+        const currentCollectionId = <?= (int)$colId ?>;
+        let globalCurrentPage = 1;
 
-        <div class="sidebar-box">
-            <div class="sidebar-box-title">🔍 Căutare</div>
-            <form method="get">
-                <input type="hidden" name="id" value="<?= $colId ?>">
-                <input type="text" name="name" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_GET['name'] ?? '') ?>">
-                <input type="text" name="category" placeholder="Categorie" value="<?= htmlspecialchars($_GET['category'] ?? '') ?>">
-                <input type="text" name="country" placeholder="Țară" value="<?= htmlspecialchars($_GET['country'] ?? '') ?>">
-                <input type="text" name="period" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_GET['period'] ?? '') ?>">
-                <label class="price-label">Interval preț (RON):</label>
-                <div class="price-range">
-                    <input type="number" step="0.01" name="min_price" placeholder="Min" value="<?= htmlspecialchars($_GET['min_price'] ?? '') ?>">
-                    <span>—</span>
-                    <input type="number" step="0.01" name="max_price" placeholder="Max" value="<?= htmlspecialchars($_GET['max_price'] ?? '') ?>">
-                </div>
-                <label class="checkbox-label">
-                    <input type="checkbox" name="eticheta" value="1" <?= isset($_GET['eticheta']) ? 'checked' : '' ?>>
-                    Etichetă originală
-                </label>
-                <button type="submit">Filtrează</button>
-                <a href="items.php?id=<?= $colId ?>" class="btn-reset">Resetează</a>
-            </form>
-        </div>
+        // Funcția centrală de încărcare și filtrare asincronă
+        function loadItemsAsync(page = 1) {
+            globalCurrentPage = page;
+            const gridContainer = document.getElementById('items-grid-container');
+            const paginationContainer = document.getElementById('pagination-container');
 
-        <?php if ($isOwner): ?>
-        <div class="sidebar-box">
-            <div class="sidebar-box-title">➕ Adaugă Obiect</div>
-            <?php if ($addError): ?>
-                <p class="error"><?= htmlspecialchars($addError) ?></p>
-            <?php endif; ?>
-            <form method="post" enctype="multipart/form-data">
-                <input type="text" name="itemName" placeholder="Denumire Obiect" value="<?= htmlspecialchars($_POST['itemName'] ?? '') ?>" required>
-                <input type="text" name="itemCategory" placeholder="Categorie" value="<?= htmlspecialchars($_POST['itemCategory'] ?? '') ?>" required>
-                <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață (RON)" value="<?= htmlspecialchars($_POST['marketValue'] ?? '') ?>" required>
-                <input type="text" name="originCountry" placeholder="Țara Origine" value="<?= htmlspecialchars($_POST['originCountry'] ?? '') ?>">
-                <input type="text" name="usagePeriod" placeholder="Perioadă utilizare" value="<?= htmlspecialchars($_POST['usagePeriod'] ?? '') ?>">
-                <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"><?= htmlspecialchars($_POST['itemHistory'] ?? '') ?></textarea>
-                <label class="checkbox-label">
-                    <input type="checkbox" name="hasOriginalLabel" <?= isset($_POST['hasOriginalLabel']) ? 'checked' : '' ?>>
-                    Etichetă originală
-                </label>
-                <label>Imagine:</label>
-                <input type="file" name="itemImage" accept="image/jpeg,image/png,image/gif">
-                <button type="submit" name="add_item">Salvează</button>
-            </form>
-        </fieldset>
+            if (!gridContainer) return;
 
-        <div class="sidebar-box" style="margin-top: 16px;">
-            <div class="sidebar-box-title">📥 Import Date (CSV / JSON)</div>
-    
-            <form action="import.php" method="post" enctype="multipart/form-data" style="margin-bottom: 16px;">
-                <input type="hidden" name="collectionId" value="<?= $colId ?>">
-                <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier CSV:</span>
-                <input type="file" name="csv_file" accept=".csv" required>
-                <button type="submit" style="margin-top: 4px;">Importă CSV</button>
-            </form>
+            const filterForm = document.getElementById('filter-form');
+            const formData = new URLSearchParams(filterForm ? new FormData(filterForm) : []);
+            formData.append('id', currentCollectionId);
+            formData.append('page', page);
 
-            <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0;">
+            // Injectăm starea de încărcare
+            gridContainer.innerHTML = '<p class="no-items">Se încarcă obiectele...</p>';
 
-            <form action="import.php" method="post" enctype="multipart/form-data">
-                <input type="hidden" name="collectionId" value="<?= $colId ?>">
-                <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier JSON:</span>
-                <input type="file" name="json_file" accept=".json" required>
-                <button type="submit" style="margin-top: 4px;">Importă JSON</button>
-            </form>
-        </div>
+            fetch(`api_items.php?${formData.toString()}`)
+                .then(response => {
+                    if (!response.ok) return response.text().then(text => { throw new Error(text) });
+                    return response.text(); 
+                })
+                .then(rawText => {
+                    try {
+                        const data = JSON.parse(rawText);
+                        gridContainer.innerHTML = '';
+                        if (paginationContainer) paginationContainer.innerHTML = '';
 
-        <div class="export-links" style="margin-top: 16px;">
-            <a href="export.php?type=csv&id=<?= $colId ?>" class="btn-export">⬇ Export CSV</a>
-            <a href="export.php?type=json&id=<?= $colId ?>" class="btn-export">⬇ Export JSON</a>
-            <a href="export.php?type=pdf&id=<?= $colId ?>" class="btn-export">⬇ Export PDF</a>
-        </div>
-        <?php endif; ?>
+                        const items = data.items || [];
+                        const currentPage = data.currentPage || 1;
+                        const totalPages = data.totalPages || 1;
 
-    </aside>
+                        if (items.length === 0) {
+                            gridContainer.innerHTML = '<p class="no-items">Nu există obiecte care să se potrivească criteriilor.</p>';
+                            return;
+                        }
 
-    <main class="items-main">
+                        // Generăm gridul de carduri
+                        let gridHtml = '<div class="items-grid">';
+                        items.forEach(item => {
+                            const imageHtml = item.itemImagePath 
+                                ? `<img src="/ObjectCollector-TW/public/${escapeHtml(item.itemImagePath)}" alt="${escapeHtml(item.itemName)}">`
+                                : `<div class="no-image-placeholder">Fără imagine</div>`;
+                            
+                            const badgeLabel = item.hasOriginalLabel 
+                                ? `<span class="badge-check">✅</span>` 
+                                : `<span class="badge-x">❌</span>`;
 
-        <?php if (empty($items)): ?>
-            <p class="no-items">Nu există obiecte în această colecție.</p>
-        <?php else: ?>
-        <div class="items-grid">
-            <?php foreach ($items as $item): ?>
-            <div class="item-card">
-                <div class="item-card-category"><?= htmlspecialchars($item->itemCategory) ?></div>
+                            const valueFormated = item.marketValue 
+                                ? parseFloat(item.marketValue).toFixed(2) + ' RON' 
+                                : '—';
 
-                <div class="item-card-image">
-                    <?php if (!empty($item->itemImagePath)): ?>
-                        <img src="/ObjectCollector-TW/public/<?= htmlspecialchars($item->itemImagePath) ?>" alt="<?= htmlspecialchars($item->itemName) ?>">
-                    <?php else: ?>
-                        <div class="no-image-placeholder">Fără imagine</div>
-                    <?php endif; ?>
-                </div>
+                            gridHtml += `
+                                <div class="item-card">
+                                    <div class="item-card-category">${escapeHtml(item.itemCategory)}</div>
+                                    <div class="item-card-image">${imageHtml}</div>
+                                    <div class="item-card-body">
+                                        <div class="item-card-name">${escapeHtml(item.itemName)}</div>
+                                        <div class="item-card-period">${escapeHtml(item.usagePeriod || ' ')}</div>
+                                        <div class="item-card-badges">
+                                            <span class="badge-eticheta">ETICHETĂ</span>
+                                            ${badgeLabel}
+                                        </div>
+                                        <div class="item-card-footer">
+                                            <span class="item-card-country">${escapeHtml(item.originCountry || '—')}</span>
+                                            <span class="item-card-value">${valueFormated}</span>
+                                        </div>
+                                        <a href="item_detail.php?id=${item.itemId}" class="item-card-link">Vezi detalii</a>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        gridHtml += '</div>';
+                        gridContainer.innerHTML = gridHtml;
 
-                <div class="item-card-body">
-                    <div class="item-card-name"><?= htmlspecialchars($item->itemName) ?></div>
+                        // Generăm butoanele de paginare
+                        if (totalPages > 1 && paginationContainer) {
+                            renderPagination(currentPage, totalPages);
+                        }
+                    } catch (jsonError) {
+                        // În caz de eroare PHP ascunsă, o afișăm curat
+                        gridContainer.innerHTML = `
+                            <div style="color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 4px; text-align: left;">
+                                <strong>⚠️ Eroare internă PHP detectată în api_items.php:</strong>
+                                <pre style="white-space: pre-wrap; margin-top: 10px; font-family: monospace; font-size: 13px; color: #000;">${escapeHtml(rawText)}</pre>
+                            </div>`;
+                    }
+                })
+                .catch(error => {
+                    gridContainer.innerHTML = `<div class="error" style="color:red; padding:10px;">Eroare critică: ${escapeHtml(error.message)}</div>`;
+                });
+        }
 
-                    <div class="item-card-period"><?= !empty($item->usagePeriod) ? htmlspecialchars($item->usagePeriod) : '&nbsp;' ?></div>
+        // Funcția pentru desenarea butoanelor de paginare
+        function renderPagination(currentPage, totalPages) {
+            const container = document.getElementById('pagination-container');
+            if (!container) return;
+            
+            let html = '';
+            if (currentPage > 1) {
+                html += `<a href="#" class="btn-export" onclick="loadItemsAsync(${currentPage - 1}); return false;">« Înapoi</a>`;
+            }
+            
+            html += `<span style="margin: 0 15px;">Pagina ${currentPage} din ${totalPages}</span>`;
+            
+            if (currentPage < totalPages) {
+                html += `<a href="#" class="btn-export" onclick="loadItemsAsync(${currentPage + 1}); return false;">Înainte »</a>`;
+            }
+            container.innerHTML = html;
+        }
 
-                    <div class="item-card-badges">
-                        <span class="badge-eticheta">ETICHETĂ</span>
-                        <?php if ($item->hasOriginalLabel): ?>
-                            <span class="badge-check">✅</span>
-                        <?php else: ?>
-                            <span class="badge-x">❌</span>
-                        <?php endif; ?>
-                    </div>
+        // Înregistrăm toate evenimentele la încărcarea DOM-ului
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Interceptare Filtrare
+            const filterForm = document.getElementById('filter-form');
+            if (filterForm) {
+                filterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    loadItemsAsync(1);
+                });
+            }
 
-                    <div class="item-card-footer">
-                        <span class="item-card-country"><?= htmlspecialchars($item->originCountry) ?></span>
-                        <span class="item-card-value"><?= $item->marketValue ? number_format($item->marketValue, 2) . ' RON' : '—' ?></span>
-                    </div>
+            // Resetare Filtre
+            const btnReset = document.getElementById('btn-reset-filters');
+            if (btnReset && filterForm) {
+                btnReset.addEventListener('click', function() {
+                    filterForm.reset();
+                    loadItemsAsync(1);
+                });
+            }
 
-                    <a href="item_detail.php?id=<?= $item->itemId ?>" class="item-card-link">Vezi detalii</a>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
+            // Interceptare Adăugare Obiect
+            const addForm = document.getElementById('add-item-form');
+            if (addForm) {
+                addForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    formData.append('collectionId', currentCollectionId);
 
-        <div class="pagination">
-            <?php if ($currentPage > 1): ?>
-                <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage - 1])) ?>" class="btn-export">« Înapoi</a>
-            <?php endif; ?>
-            <span>Pagina <?= $currentPage ?> din <?= $totalPages ?: 1 ?></span>
-            <?php if ($currentPage < $totalPages): ?>
-                <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage + 1])) ?>" class="btn-export">Înainte »</a>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
+                    fetch('api_items.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.success) {
+                            addForm.reset();
+                            showAlert('Obiectul a fost adăugat cu succes!', 'success');
+                            loadItemsAsync(1);
+                        } else {
+                            alert('Eroare: ' + result.message);
+                        }
+                    })
+                    .catch(error => console.error('Eroare adăugare:', error));
+                });
+            }
 
-    </main>
-    </div>
-</div>
+            // Interceptare Import CSV
+            const csvForm = document.getElementById('import-csv-form');
+            if (csvForm) {
+                csvForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    formData.append('import_type', 'csv');
+                    executeImport(formData, this);
+                });
+            }
 
-<script>
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) {
-            document.querySelectorAll('.sidebar form input, .sidebar form textarea').forEach(function(el) {
-                if (el.type === 'checkbox') { el.checked = false; }
-                else if (el.type !== 'hidden') { el.value = ''; }
+            // Interceptare Import JSON
+            const jsonForm = document.getElementById('import-json-form');
+            if (jsonForm) {
+                jsonForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    formData.append('import_type', 'json');
+                    executeImport(formData, this);
+                });
+            }
+
+            // Lansăm prima încărcare automată a paginii
+            loadItemsAsync(1);
+        });
+
+        // Funcția de procesare a importurilor asincrone
+        function executeImport(formData, formElement) {
+            showAlert('Se importă datele...', 'info');
+            
+            fetch('api_import.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    formElement.reset();
+                    showAlert('Datele au fost importate cu succes!', 'success');
+                    loadItemsAsync(1); 
+                } else {
+                    showAlert('Eroare la import: ' + result.message, 'error');
+                }
+            })
+            .catch(error => {
+                showAlert('Eroare critică la comunicarea cu serverul.', 'error');
+                console.error(error);
             });
         }
-    });
-</script>
+
+        // Funcții auxiliare pentru mesaje și securitate
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            if (!container) return;
+            const className = type === 'success' ? 'alert-success' : (type === 'error' ? 'error' : 'share-bar');
+            container.innerHTML = `<div class="${className}" style="margin-bottom:15px; padding:10px; border-radius:4px;">${escapeHtml(message)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text || '').replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
 </body>
 </html>

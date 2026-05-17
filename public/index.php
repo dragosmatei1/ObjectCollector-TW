@@ -1,16 +1,13 @@
 <?php
 require '../config/config.php';
-require '../src/Repositories/CollectionRepository.php';
-require '../src/Models/CollectionModel.php';
-require '../src/Services/CollectionService.php';
-require '../src/Controllers/CollectionController.php';
 
-$collectionRepo = new CollectionRepository($pdo);
-$collectionService = new CollectionService($collectionRepo, $pdo);
-$controller = new CollectionController($collectionService);
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-$viewData = $controller->index();
-
-extract($viewData);
+if (empty($_SESSION['username'])) {
+    header('Location: login.php');
+    exit;
+}
 
 require '../src/Views/index_view.php';
