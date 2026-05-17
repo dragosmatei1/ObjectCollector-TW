@@ -7,6 +7,13 @@
 <body>
     <h1>Salut, <?= htmlspecialchars($_SESSION['username']) ?>!</h1>
     
+    <?php if (isset($_SESSION['username']) && $_SESSION['username'] === 'admin'): ?>
+        <div class="sidebar-box" style="margin-top: 16px; background-color: #fff3cd;">
+            <div class="sidebar-box-title">⚙️ Administrare</div>
+            <a href="admin.php" style="display: block; margin-top: 5px; text-decoration: none; color: #856404; font-weight: bold;">Deschide Panou Global</a>
+        </div>
+    <?php endif; ?>
+
     <div class="menu-simple">
         <a href="stats.php">Statistici</a>
         <span style="margin: 0 10px;">|</span>
