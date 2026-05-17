@@ -25,6 +25,9 @@ class ExportController {
         } elseif ($type === 'pdf') {
             $this->exportService->exportToPdf($colId, $items);
             exit;
+        } elseif ($type === 'json') {
+            $this->exportService->exportToJson($colId, $items);
+            exit;
         }
     }
 }

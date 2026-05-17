@@ -37,7 +37,6 @@
     </div>
 
     <div class="items-body">
-    <!-- SIDEBAR STANGA -->
     <aside class="sidebar">
 
         <div class="sidebar-box">
@@ -87,23 +86,34 @@
         </fieldset>
 
         <div class="sidebar-box" style="margin-top: 16px;">
-            <div class="sidebar-box-title">📥 Import CSV</div>
+            <div class="sidebar-box-title">📥 Import Date (CSV / JSON)</div>
+    
+            <form action="import.php" method="post" enctype="multipart/form-data" style="margin-bottom: 16px;">
+                <input type="hidden" name="collectionId" value="<?= $colId ?>">
+                <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier CSV:</span>
+                <input type="file" name="csv_file" accept=".csv" required>
+                <button type="submit" style="margin-top: 4px;">Importă CSV</button>
+            </form>
+
+            <hr style="border: 0; border-top: 1px solid #ddd; margin: 12px 0;">
+
             <form action="import.php" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="collectionId" value="<?= $colId ?>">
-                <input type="file" name="csv_file" accept=".csv" required>
-                <button type="submit">Încarcă și Importă</button>
+                <span style="font-size: 12px; display: block; margin-bottom: 4px;">Fișier JSON:</span>
+                <input type="file" name="json_file" accept=".json" required>
+                <button type="submit" style="margin-top: 4px;">Importă JSON</button>
             </form>
         </div>
 
         <div class="export-links" style="margin-top: 16px;">
             <a href="export.php?type=csv&id=<?= $colId ?>" class="btn-export">⬇ Export CSV</a>
+            <a href="export.php?type=json&id=<?= $colId ?>" class="btn-export">⬇ Export JSON</a>
             <a href="export.php?type=pdf&id=<?= $colId ?>" class="btn-export">⬇ Export PDF</a>
         </div>
         <?php endif; ?>
 
     </aside>
 
-    <!-- GRID OBIECTE -->
     <main class="items-main">
 
         <?php if (empty($items)): ?>
@@ -147,7 +157,6 @@
             <?php endforeach; ?>
         </div>
 
-        <!-- Paginare -->
         <div class="pagination">
             <?php if ($currentPage > 1): ?>
                 <a href="?<?= http_build_query(array_merge($_GET, ['page' => $currentPage - 1])) ?>" class="btn-export">« Înapoi</a>
@@ -160,7 +169,7 @@
         <?php endif; ?>
 
     </main>
-    </div><!-- end items-body -->
+    </div>
 </div>
 
 <script>

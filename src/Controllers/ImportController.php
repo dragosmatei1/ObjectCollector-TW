@@ -16,6 +16,14 @@ class ImportController {
                 header("Location: items.php?id=$colId&msg=Import-reusit");
                 exit;
             }
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['json_file'])) {
+            $colId = $_POST['collectionId'];
+            $fileTmpName = $_FILES['json_file']['tmp_name'];
+
+            if ($this->importService->importJson($colId, $fileTmpName)) {
+                header("Location: items.php?id=$colId&msg=Import-reusit");
+                exit;
+            }
         }
         die("Eroare la procesarea importului.");
     }

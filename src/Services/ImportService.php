@@ -33,4 +33,54 @@ class ImportService {
         }
         return false;
     }
+
+    public function importJson($colId, $fileTmpName) {
+        $jsonString = file_get_contents($fileTmpName);
+        if ($jsonString === false) {
+            return false;
+        }
+
+        $items = json_decode($jsonString, true);
+        
+        if ($items === null || !is_array($items)) {
+            return false;
+        }
+
+        foreach ($items as $item) {
+            $itemName = $item['nume'] ?? null;
+            $itemCategory = $item['categorie'] ?? null;
+            
+            $marketValue = (!empty($item['valoare_ron'])) ? $item['valoare_ron'] : null;
+            
+            $originCountry = $item['tara_origine'] ?? '';
+            $usagePeriod = $item['perioada_utilizare'] ?? '';
+            $itemHistory = $item['istoric'] ?? '';
+
+            $labelRaw = $item['eticheta_originala'] ?? 'Nu';
+            $label = ($labelRaw == '1' || strtolower($labelRaw) == 'da') ? 1 : 0;
+
+            $imagePath = $item['cale_imagine'] ?? null;
+            if ($imagePath === '') {
+                $imagePath = null;
+            }
+
+            if (empty($itemName)) {
+                continue;
+            }
+
+            $this->itemRepo->create(
+                $colId, 
+                $itemName, 
+                $itemCategory, 
+                $marketValue, 
+                $originCountry, 
+                $usagePeriod, 
+                $itemHistory, 
+                $label, 
+                $imagePath
+            );
+        }
+
+        return true;
+    }
 }
