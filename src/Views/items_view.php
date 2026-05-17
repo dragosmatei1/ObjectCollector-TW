@@ -55,7 +55,7 @@
                         Etichetă originală
                     </label>
                     <button type="submit">Filtrează</button>
-                    <button type="button">Resetează</button>
+                    <button type="button" id="btn-reset-filters">Resetează</button>
                 </form>
             </div>
 
