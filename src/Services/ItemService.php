@@ -39,7 +39,6 @@ class ItemService {
             $gd = match($ext) {
                 'jpg', 'jpeg' => imagecreatefromjpeg($tmpPath),
                 'png'         => imagecreatefrompng($tmpPath),
-                'gif'         => imagecreatefromgif($tmpPath),
             };
 
             imagepng($gd, $destPath);

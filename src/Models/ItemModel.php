@@ -25,7 +25,7 @@ class ItemModel {
             $this->itemHistory = $data['itemHistory'] ?? null;
             $this->hasOriginalLabel = $data['hasOriginalLabel'] ?? 0;
             $this->itemImagePath = $data['itemImagePath'] ?? null;
-            $this->collectionName = $data['collectionName'] ?? null; //
+            $this->collectionName = $data['collectionName'] ?? null;
         }
     }
 }
