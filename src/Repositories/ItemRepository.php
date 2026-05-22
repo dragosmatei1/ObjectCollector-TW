@@ -12,13 +12,23 @@ class ItemRepository {
         return $stmt->execute([$colId, $name, $category, $value, $country, $period, $history, $label, $imagePath]);
     }
 
+    public function update($itemId, $name, $category, $value, $country, $period, $history, $label, $imagePath) {
+        $stmt = $this->pdo->prepare("UPDATE items SET itemName=?, itemCategory=?, marketValue=?, originCountry=?, usagePeriod=?, itemHistory=?, hasOriginalLabel=?, itemImagePath=? WHERE itemId=?");
+        return $stmt->execute([$name, $category, $value, $country, $period, $history, $label, $imagePath, $itemId]);
+    }
+
+    public function delete($itemId) {
+        $stmt = $this->pdo->prepare("DELETE FROM items WHERE itemId = ?");
+        return $stmt->execute([$itemId]);
+    }
+
     private function buildFilterQuery($colId, $filters) {
         $query = " FROM items WHERE collectionId = ?";
         $params = [$colId];
 
         if (!empty($filters['name'])) {
             $query .= " AND itemName LIKE ?";
-            $params[] = $filters['name'] . "%";
+            $params[] = "%" . $filters['name'] . "%";
         }
         if (!empty($filters['category'])) {
             $query .= " AND itemCategory LIKE ?";
@@ -67,16 +77,6 @@ class ItemRepository {
         $stmt = $this->pdo->prepare("SELECT i.*, c.collectionName FROM items i JOIN collections c ON i.collectionId = c.collectionId WHERE i.itemId = ?");
         $stmt->execute([$itemId]);
         return $stmt->fetchObject('ItemModel');
-    }
-
-    public function update($itemId, $name, $category, $value, $country, $period, $history, $label, $imagePath) {
-        $stmt = $this->pdo->prepare("UPDATE items SET itemName=?, itemCategory=?, marketValue=?, originCountry=?, usagePeriod=?, itemHistory=?, hasOriginalLabel=?, itemImagePath=? WHERE itemId=?");
-        return $stmt->execute([$name, $category, $value, $country, $period, $history, $label, $imagePath, $itemId]);
-    }
-
-    public function delete($itemId) {
-        $stmt = $this->pdo->prepare("DELETE FROM items WHERE itemId = ?");
-        return $stmt->execute([$itemId]);
     }
 
     public function getCategoryRankings($limit = 10) {

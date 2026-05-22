@@ -12,15 +12,15 @@ class CollectionRepository {
         return $stmt->execute([$userId, $name, $desc]);
     }
 
+    public function delete($colId) {
+        $stmt = $this->pdo->prepare("DELETE FROM collections WHERE collectionId = ?");
+        return $stmt->execute([$colId]);
+    }
+
     public function isOwner($colId, $userId) {
         $stmt = $this->pdo->prepare("SELECT collectionId FROM collections WHERE collectionId = ? AND userId = ?");
         $stmt->execute([$colId, $userId]);
         return (bool)$stmt->fetch();
-    }
-
-    public function delete($colId) {
-        $stmt = $this->pdo->prepare("DELETE FROM collections WHERE collectionId = ?");
-        return $stmt->execute([$colId]);
     }
 
     public function countByUserId($userId) {

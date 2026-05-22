@@ -9,6 +9,27 @@ class CollectionService {
         $this->itemRepo = $itemRepo;
     }
 
+    public function getCollectionById($colId) {
+        $collection = $this->collectionRepo->findById($colId);
+        if (!$collection) {
+            throw new Exception("Colecția nu a fost găsită.");
+        }
+        return $collection;
+    }
+
+    public function toggleSharingStatus($colId, $userId, $newStatus) {
+        $collection = $this->collectionRepo->findById($colId);
+        if (!$collection) {
+            throw new Exception("Colecția nu există.");
+        }
+
+        if ($collection->userId != $userId) {
+            throw new Exception("Nu aveți permisiunea de a modifica această colecție.");
+        }
+
+        return $this->collectionRepo->updateSharingStatus($colId, $newStatus);
+    }
+
     public function addCollection($userId, $name, $desc) {
         return $this->collectionRepo->create($userId, $name, $desc);
     }
@@ -22,7 +43,7 @@ class CollectionService {
 
         foreach ($items as $item) {
             if (!empty($item->itemImagePath)) {
-                $filePath = $item->itemImagePath;
+                $filePath = $_SERVER['DOCUMENT_ROOT'] . '/ObjectCollector-TW/public/' . $item->itemImagePath;
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
@@ -35,7 +56,7 @@ class CollectionService {
     }
 
     public function getPaginatedDashboard($userId, $page) {
-        $limit = 10;
+        $limit = 16;
         $totalCollections = $this->collectionRepo->countByUserId($userId);
         $totalPages = ceil($totalCollections / $limit);
 

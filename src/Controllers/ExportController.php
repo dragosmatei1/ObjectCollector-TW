@@ -1,11 +1,11 @@
 <?php
 
 class ExportController {
-    private $itemRepo;
+    private $itemService;
     private $exportService;
 
-    public function __construct($itemRepo, $exportService) {
-        $this->itemRepo = $itemRepo;
+    public function __construct($itemService, $exportService) {
+        $this->itemService = $itemService;
         $this->exportService = $exportService;
     }
 
@@ -17,17 +17,11 @@ class ExportController {
             die("Parametri invalizi pentru export.");
         }
 
-        $items = $this->itemRepo->findAllByCollectionId($colId);
-
-        if ($type === 'csv') {
-            $this->exportService->exportToCsv($colId, $items);
+        try {
+            $this->itemService->exportCollectionData($colId, $type, $this->exportService);
             exit;
-        } elseif ($type === 'pdf') {
-            $this->exportService->exportToPdf($colId, $items);
-            exit;
-        } elseif ($type === 'json') {
-            $this->exportService->exportToJson($colId, $items);
-            exit;
+        } catch (Exception $e) {
+            die("Eroare la export: " . $e->getMessage());
         }
     }
 }

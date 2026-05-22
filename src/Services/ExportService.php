@@ -25,27 +25,27 @@ class ExportService {
     }
 
     public function exportToJson($colId, $items) {
-    header('Content-Type: application/json; charset=utf-8');
-    header('Content-Disposition: attachment; filename="colectie_' . $colId . '.json"');
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="colectie_' . $colId . '.json"');
 
-    $exportData = [];
+        $exportData = [];
 
-    foreach ($items as $i) {
-        $exportData[] = [
-            'nume' => $i->itemName,
-            'categorie' => $i->itemCategory,
-            'valoare_ron' => $i->marketValue,
-            'tara_origine' => $i->originCountry,
-            'perioada_utilizare' => $i->usagePeriod,
-            'istoric' => $i->itemHistory,
-            'eticheta_originala' => $i->hasOriginalLabel ? 'Da' : 'Nu',
-            'cale_imagine' => $i->itemImagePath ?? ''
-        ];
+        foreach ($items as $i) {
+            $exportData[] = [
+                'nume' => $i->itemName,
+                'categorie' => $i->itemCategory,
+                'valoare_ron' => $i->marketValue,
+                'tara_origine' => $i->originCountry,
+                'perioada_utilizare' => $i->usagePeriod,
+                'istoric' => $i->itemHistory,
+                'eticheta_originala' => $i->hasOriginalLabel ? 'Da' : 'Nu',
+                'cale_imagine' => $i->itemImagePath ?? ''
+            ];
+        }
+
+        echo json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit;
     }
-
-    echo json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    exit;
-}
 
     public function exportToPdf($colId, $items) {
         $pdf = new FPDF();

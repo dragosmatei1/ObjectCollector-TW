@@ -29,7 +29,7 @@ class ItemService {
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
+        $allowed = ['jpg', 'jpeg', 'png'];
 
         if (in_array($ext, $allowed)) {
             $tmpPath = $file['tmp_name'];
@@ -106,5 +106,16 @@ class ItemService {
 
     public function getTopCategories($limit = 10) {
         return $this->itemRepo->getCategoryRankings($limit);
+    }
+
+    public function exportCollectionData($colId, $type, $exportService) {
+        $items = $this->itemRepo->findAllByCollectionId($colId);
+
+        match ($type) {
+            'csv'  => $exportService->exportToCsv($colId, $items),
+            'json' => $exportService->exportToJson($colId, $items),
+            'pdf'  => $exportService->exportToPdf($colId, $items),
+            default => throw new Exception("Format de export invalid.")
+        };
     }
 }
