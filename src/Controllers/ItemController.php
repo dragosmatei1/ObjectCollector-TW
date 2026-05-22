@@ -14,53 +14,30 @@ class ItemController {
             header("Location: login.php");
             exit;
         }
-        $colId = $_GET['id'] ?? 0;
-        $userId = $_SESSION['user_id'] ?? null;
+
+        $colId = (int)($_GET['id'] ?? 0);
+        $userId = $_SESSION['user_id'];
         
         try {
             $collection = $this->collectionService->getCollectionById($colId);
             
-            $isOwner = ($userId && $userId == $collection->userId);
+            $isOwner = ($userId == $collection->userId);
             $isShared = ($collection->isShared == 1);
-
-            if ($isOwner && isset($_GET['toggle_shared'])) {
-                $newStatus = $_GET['toggle_shared'] == '1' ? 1 : 0;
-                
-                $this->collectionService->toggleSharingStatus($colId, $userId, $newStatus);
-                
-                header("Location: items.php?id=$colId");
-                exit;
-            }
 
             if (!$isOwner && !$isShared) {
                 header("Location: login.php");
                 exit;
             }
 
-            $addError = null;
-            if ($isOwner && isset($_POST['add_item'])) {
-                try {
-                    $this->itemService->addItem($colId, $_POST, $_FILES['itemImage']);
-                    header("Location: items.php?id=$colId");
-                    exit;
-                } catch (Exception $e) {
-                    $addError = $e->getMessage();
-                }
-            }
-
-            $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-            $paginationData = $this->itemService->getPaginatedItems($colId, $_GET, $page);
-
-            return array_merge($paginationData, [
+            return [
                 'collection' => $collection,
                 'isOwner' => $isOwner,
                 'isShared' => $isShared,
-                'colId' => $colId,
-                'addError' => $addError
-            ]);
+                'colId' => $colId
+            ];
 
         } catch (Exception $e) {
-            die("Eroare aplicatie: " . $e->getMessage()); 
+            die("Eroare aplicație: " . $e->getMessage()); 
         }
     }
 }

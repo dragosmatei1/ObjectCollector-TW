@@ -118,6 +118,7 @@ tr:hover {
     border-radius: 6px;
     text-align: center;
 }
+
 /* ── ITEMS PAGE LAYOUT ── */
 .menu {
     width: 100%;
@@ -137,7 +138,6 @@ tr:hover {
     flex-wrap: wrap;
     gap: 0;
     width: 100%;
-    max-width: 1400px;
     align-items: flex-start;
     padding: 0 20px 40px;
     box-sizing: border-box;
@@ -381,7 +381,6 @@ tr:hover {
 /* MISC */
 .alert-success {
     width: 100%;
-    max-width: 1400px;
     background: #d4edda;
     color: #155724;
     padding: 10px 16px;
@@ -394,7 +393,6 @@ tr:hover {
 
 .share-bar {
     width: 100%;
-    max-width: 1400px;
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 6px;
