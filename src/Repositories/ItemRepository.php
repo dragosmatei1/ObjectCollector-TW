@@ -32,7 +32,7 @@ class ItemRepository {
         }
         if (!empty($filters['category'])) {
             $query .= " AND itemCategory LIKE ?";
-            $params[] = $filters['category'] . "%";
+            $params[] = "%" . $filters['category'] . "%";
         }
         if (!empty($filters['country'])) {
             $query .= " AND originCountry = ?";

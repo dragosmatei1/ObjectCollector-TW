@@ -51,9 +51,9 @@
                     <input type="text" name="period" placeholder="Perioadă utilizare">
                     <label class="price-label">Interval preț (RON):</label>
                     <div class="price-range">
-                        <input type="number" step="0.01" name="min_price" placeholder="Min">
+                        <input type="number" step="10" min="0" name="min_price" placeholder="Min">
                         <span>—</span>
-                        <input type="number" step="0.01" name="max_price" placeholder="Max">
+                        <input type="number" step="10" min="0" name="max_price" placeholder="Max">
                     </div>
                     <label class="checkbox-label">
                         <input type="checkbox" name="eticheta" value="1">

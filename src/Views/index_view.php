@@ -13,7 +13,7 @@
         <div class="menu">
             <strong>🗂️ ObjectCollector Dashboard</strong>
             <span style="margin: 0 10px;">|</span>
-            <a href="stats.php">Statistici global</a>
+            <a href="stats.php">Statistici</a>
             <span style="margin: 0 10px;">|</span>
             <a href="logout.php">Logout</a>
         </div>
@@ -90,7 +90,7 @@
                     
                     gridHtml += `
                         <div class="item-card">
-                            <div class="item-card-category">📁 COLECȚIE MANAGER</div>
+                            <div class="item-card-category">📁 MANAGER COLECȚIE </div>
                             
                             <div class="item-card-image" style="background: #edf2f7; font-size: 42px; color: #2c3e50;">
                                 📦
@@ -99,7 +99,7 @@
                             <div class="item-card-body">
                                 <div class="item-card-name">${escapeHtml(col.collectionName)}</div>
                                 
-                                <div class="item-card-period" style="font-size: 13px; color: #666; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; line-height: 1.4;">
+                                <div class="item-card-period">
                                     ${escapeHtml(description)}
                                 </div>
                                 
