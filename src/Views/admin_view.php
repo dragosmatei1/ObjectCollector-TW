@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>Panou Administrare Globală</title>
+    <title>Dashboard - Admin</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>

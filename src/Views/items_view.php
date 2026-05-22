@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <title>Obiecte Colecție</title>
+    <title><?= htmlspecialchars($collection->collectionName) ?> - Obiecte</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,18 +20,23 @@
 
             <div id="alert-container"></div>
 
-            <?php if ($isOwner && $isShared): ?>
-                <div class="share-bar">
-                    <strong>Link partajare:</strong>
-                    <code><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
-                    <a href="?id=<?= $colId ?>&toggle_shared=0" class="badge badge-green">Publică</a>
-                </div>
-            <?php elseif ($isOwner): ?>
-                <div class="share-bar">
-                    <strong>Colecție privată.</strong>
-                    <a href="?id=<?= $colId ?>&toggle_shared=1" class="badge badge-red">Privată</a>
-                </div>
-            <?php endif; ?>
+            <div id="sharing-status-container">
+                <?php if ($isOwner): ?>
+                    <?php if ($isShared): ?>
+                        <div class="share-bar">
+                            <strong>Link partajare:</strong>
+                            <code id="share-link-url"><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
+                            <button onclick="copyShareLink(this)" class="badge" style="background-color: #007bff; color: white; cursor: pointer;">Copiază Link</button>
+                            <button onclick="toggleSharingAsync(0)" class="badge badge-green" style="border:none; cursor:pointer;">Publică</button>
+                        </div>
+                    <?php else: ?>
+                        <div class="share-bar">
+                            <strong>Colecție privată.</strong>
+                            <button onclick="toggleSharingAsync(1)" class="badge badge-red" style="border:none; cursor:pointer;">Privată</button>
+                        </div>
+                    <?php endif; ?>
+                <?php endif; ?>
+            </div>
         </div>
 
         <div class="items-body">
@@ -116,11 +121,95 @@
     </div>
 
     <script>
-        // 1. Inițializăm variabilele globale necesare
         const currentCollectionId = <?= (int)$colId ?>;
         let globalCurrentPage = 1;
 
-        // Funcția centrală de încărcare și filtrare asincronă
+        // METODA ASINCRONĂ PENTRU SCHIMBAREA STĂRII COLECȚIEI
+        function toggleSharingAsync(targetStatus) {
+            const formData = new FormData();
+            formData.append('action', 'toggle_sharing');
+            formData.append('collectionId', currentCollectionId);
+            formData.append('isShared', targetStatus);
+
+            fetch('api_items.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    renderSharingBar(result.isShared);
+                } else {
+                    alert('Eroare: ' + result.message);
+                }
+            })
+            .catch(error => console.error('Eroare partajare:', error));
+        }
+
+        // METODA PENTRU COPIEREA LINK-ULUI ÎN CLIPBOARD
+        async function copyShareLink(btnElement) {
+            const linkText = document.getElementById('share-link-url').innerText;
+            
+            const originalText = btnElement.innerText;
+            const originalBg = btnElement.style.backgroundColor;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(linkText);
+                } else {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = linkText;
+                    textArea.style.position = "fixed";
+                    textArea.style.top = "-9999px";
+                    textArea.style.left = "-9999px";
+                    
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    
+                    document.execCommand('copy');
+                    textArea.remove();
+                }
+
+                btnElement.innerText = 'Copiat! ✔️';
+                btnElement.style.backgroundColor = '#28a745';
+                btnElement.style.transition = 'all 0.2s ease';
+
+                setTimeout(() => {
+                    btnElement.innerText = originalText;
+                    btnElement.style.backgroundColor = originalBg;
+                }, 2000);
+
+            } catch (err) {
+                console.error('Eroare la copiere: ', err);
+                showAlert('Browserul tău a blocat copierea automată.', 'error');
+            }
+        }
+
+        // REDESENAREA DINAMICĂ A BAREI DE SHARING DUPĂ SALVAREA ÎN DB
+        function renderSharingBar(isShared) {
+            const container = document.getElementById('sharing-status-container');
+            if (!container) return;
+
+            const fullUrl = `http://${window.location.host}/ObjectCollector-TW/public/items.php?id=${currentCollectionId}`;
+
+            if (isShared) {
+                container.innerHTML = `
+                    <div class="share-bar">
+                        <strong>Link partajare:</strong>
+                        <code id="share-link-url">${fullUrl}</code>
+                        <button onclick="copyShareLink()" class="badge" style="background-color: #007bff; color: white; border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; margin-left: 5px;">Copiază Link</button>
+                        <button onclick="toggleSharingAsync(0)" class="badge badge-green" style="border:none; cursor:pointer;">Publică</button>
+                    </div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="share-bar">
+                        <strong>Colecție privată.</strong>
+                        <button onclick="toggleSharingAsync(1)" class="badge badge-red" style="border:none; cursor:pointer;">Privată</button>
+                    </div>`;
+            }
+        }
+
         function loadItemsAsync(page = 1) {
             globalCurrentPage = page;
             const gridContainer = document.getElementById('items-grid-container');
@@ -133,7 +222,6 @@
             formData.append('id', currentCollectionId);
             formData.append('page', page);
 
-            // Injectăm starea de încărcare
             gridContainer.innerHTML = '<p class="no-items">Se încarcă obiectele...</p>';
 
             fetch(`api_items.php?${formData.toString()}`)
@@ -156,7 +244,6 @@
                             return;
                         }
 
-                        // Generăm gridul de carduri
                         let gridHtml = '<div class="items-grid">';
                         items.forEach(item => {
                             const imageHtml = item.itemImagePath 
@@ -194,12 +281,10 @@
                         gridHtml += '</div>';
                         gridContainer.innerHTML = gridHtml;
 
-                        // Generăm butoanele de paginare
                         if (totalPages > 1 && paginationContainer) {
                             renderPagination(currentPage, totalPages);
                         }
                     } catch (jsonError) {
-                        // În caz de eroare PHP ascunsă, o afișăm curat
                         gridContainer.innerHTML = `
                             <div style="color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 4px; text-align: left;">
                                 <strong>⚠️ Eroare internă PHP detectată în api_items.php:</strong>
@@ -212,7 +297,6 @@
                 });
         }
 
-        // Funcția pentru desenarea butoanelor de paginare
         function renderPagination(currentPage, totalPages) {
             const container = document.getElementById('pagination-container');
             if (!container) return;
@@ -230,10 +314,7 @@
             container.innerHTML = html;
         }
 
-        // Înregistrăm toate evenimentele la încărcarea DOM-ului
         document.addEventListener('DOMContentLoaded', function() {
-            
-            // Interceptare Filtrare
             const filterForm = document.getElementById('filter-form');
             if (filterForm) {
                 filterForm.addEventListener('submit', function(e) {
@@ -242,7 +323,6 @@
                 });
             }
 
-            // Resetare Filtre
             const btnReset = document.getElementById('btn-reset-filters');
             if (btnReset && filterForm) {
                 btnReset.addEventListener('click', function() {
@@ -251,7 +331,6 @@
                 });
             }
 
-            // Interceptare Adăugare Obiect
             const addForm = document.getElementById('add-item-form');
             if (addForm) {
                 addForm.addEventListener('submit', function(e) {
@@ -277,7 +356,6 @@
                 });
             }
 
-            // Interceptare Import CSV
             const csvForm = document.getElementById('import-csv-form');
             if (csvForm) {
                 csvForm.addEventListener('submit', function(e) {
@@ -288,7 +366,6 @@
                 });
             }
 
-            // Interceptare Import JSON
             const jsonForm = document.getElementById('import-json-form');
             if (jsonForm) {
                 jsonForm.addEventListener('submit', function(e) {
@@ -299,11 +376,9 @@
                 });
             }
 
-            // Lansăm prima încărcare automată a paginii
             loadItemsAsync(1);
         });
 
-        // Funcția de procesare a importurilor asincrone
         function executeImport(formData, formElement) {
             showAlert('Se importă datele...', 'info');
             
@@ -327,7 +402,6 @@
             });
         }
 
-        // Funcții auxiliare pentru mesaje și securitate
         function showAlert(message, type) {
             const container = document.getElementById('alert-container');
             if (!container) return;
