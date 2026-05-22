@@ -104,8 +104,8 @@ class ItemService {
         return $item->collectionId;
     }
 
-    public function getTopCategories($limit = 10) {
-        return $this->itemRepo->getCategoryRankings($limit);
+    public function getTopCategories($userId, $limit = 10) {
+        return $this->itemRepo->getCategoryRankings($userId, $limit);
     }
 
     public function exportCollectionData($colId, $type, $exportService) {

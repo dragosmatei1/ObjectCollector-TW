@@ -60,7 +60,8 @@ class ItemDetailController {
             'item' => $item,
             'isOwner' => $isOwner,
             'itemId' => $itemId,
-            'editMode' => isset($_GET['edit'])
+            'editMode' => isset($_GET['edit']),
+            'page' => $_GET['page'] ?? 1
         ];
     }
 }

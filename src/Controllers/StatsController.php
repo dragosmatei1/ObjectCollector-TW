@@ -13,7 +13,8 @@ class StatsController {
             exit;
         }
 
-        $rankings = $this->itemService->getTopCategories(10);
+        $userId = $_SESSION['user_id'];
+        $rankings = $this->itemService->getTopCategories($userId, 10);
 
         return [
             'rankings' => $rankings

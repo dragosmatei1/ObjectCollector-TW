@@ -79,10 +79,17 @@ class ItemRepository {
         return $stmt->fetchObject('ItemModel');
     }
 
-    public function getCategoryRankings($limit = 10) {
-        $stmt = $this->pdo->prepare("SELECT itemCategory, COUNT(*) as total FROM items GROUP BY itemCategory ORDER BY total DESC LIMIT ?");
+    public function getCategoryRankings($userId, $limit = 10) {
+        $stmt = $this->pdo->prepare("SELECT i.itemCategory, COUNT(i.itemId) as total 
+                FROM items i
+                JOIN collections c ON i.collectionId = c.collectionId
+                WHERE c.userId = ?
+                GROUP BY i.itemCategory 
+                ORDER BY total DESC 
+                LIMIT ?");
         
-        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->bindValue(1, $userId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
         $stmt->execute();
         
         return $stmt->fetchAll(PDO::FETCH_CLASS, 'CategoryRankingModel');

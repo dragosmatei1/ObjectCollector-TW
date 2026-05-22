@@ -124,7 +124,6 @@
         const currentCollectionId = <?= (int)$colId ?>;
         let globalCurrentPage = 1;
 
-        // METODA ASINCRONĂ PENTRU SCHIMBAREA STĂRII COLECȚIEI
         function toggleSharingAsync(targetStatus) {
             const formData = new FormData();
             formData.append('action', 'toggle_sharing');
@@ -146,7 +145,6 @@
             .catch(error => console.error('Eroare partajare:', error));
         }
 
-        // METODA PENTRU COPIEREA LINK-ULUI ÎN CLIPBOARD
         async function copyShareLink(btnElement) {
             const linkText = document.getElementById('share-link-url').innerText;
             
@@ -186,7 +184,6 @@
             }
         }
 
-        // REDESENAREA DINAMICĂ A BAREI DE SHARING DUPĂ SALVAREA ÎN DB
         function renderSharingBar(isShared) {
             const container = document.getElementById('sharing-status-container');
             if (!container) return;
@@ -278,7 +275,7 @@
                                             <span class="item-card-country">${escapeHtml(item.originCountry || '—')}</span>
                                             <span class="item-card-value">${valueFormated}</span>
                                         </div>
-                                        <a href="item_detail.php?id=${item.itemId}" class="item-card-link">Vezi detalii</a>
+                                        <a href="item_detail.php?id=${item.itemId}&page=${currentPage}" class="item-card-link">Vezi detalii</a>
                                     </div>
                                 </div>
                             `;
@@ -381,7 +378,10 @@
                 });
             }
 
-            loadItemsAsync(1);
+            const urlParams = new URLSearchParams(window.location.search);
+            const startPage = parseInt(urlParams.get('page')) || 1;
+            
+            loadItemsAsync(startPage);
         });
 
         function executeImport(formData, formElement) {
