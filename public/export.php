@@ -1,11 +1,11 @@
 <?php
-require '../config/config.php';
-require '../lib/fpdf.php';
-require '../src/Models/ItemModel.php';
-require '../src/Repositories/ItemRepository.php';
-require '../src/Services/ExportService.php';
-require '../src/Services/ItemService.php';
-require '../src/Controllers/ExportController.php';
+require_once '../config/config.php';
+require_once '../lib/fpdf.php';
+require_once '../src/Models/ItemModel.php';
+require_once '../src/Repositories/ItemRepository.php';
+require_once '../src/Services/ExportService.php';
+require_once '../src/Services/ItemService.php';
+require_once '../src/Controllers/ExportController.php';
 
 $itemRepo = new ItemRepository($pdo);
 $exportService = new ExportService();

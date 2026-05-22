@@ -1,9 +1,9 @@
 <?php
-require '../config/config.php';
-require '../src/Models/CategoryRankingModel.php';
-require '../src/Repositories/ItemRepository.php';
-require '../src/Services/ItemService.php';
-require '../src/Controllers/StatsController.php';
+require_once '../config/config.php';
+require_once '../src/Models/CategoryRankingModel.php';
+require_once '../src/Repositories/ItemRepository.php';
+require_once '../src/Services/ItemService.php';
+require_once '../src/Controllers/StatsController.php';
 
 $itemRepo = new ItemRepository($pdo);
 $itemService = new ItemService($itemRepo);

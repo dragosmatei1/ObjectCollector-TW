@@ -10,14 +10,16 @@
     <div class="menu">
         <a href="items.php?id=<?= $item->collectionId ?>">← Înapoi la colecție</a>
         <?php if (!$editMode): ?>
-            <span style="margin: 0 10px;">|</span>
-            <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
-            <span style="margin: 0 10px;">|</span>
-            <a href="?id=<?= $itemId ?>&delete=1" 
-                style="color: #e74c3c;" 
-                onclick="return confirm('ATENȚIE: Obiectul va fi șters definitiv! Ești sigur?');">
-                Șterge
-            </a>
+            <?php if ($isOwner): ?>
+                <span style="margin: 0 10px;">|</span>
+                <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
+                <span style="margin: 0 10px;">|</span>
+                <a href="?id=<?= $itemId ?>&delete=1" 
+                    style="color: #e74c3c;" 
+                    onclick="return confirm('ATENȚIE: Obiectul va fi șters definitiv! Ești sigur?');">
+                    Șterge
+                </a>
+            <?php endif; ?>
         <?php else: ?>
             <span style="margin: 0 10px;">|</span>
             <a href="?id=<?= $itemId ?>">Anulează</a>

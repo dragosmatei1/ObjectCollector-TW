@@ -1,9 +1,9 @@
 <?php
-require '../config/config.php';
-require '../src/Models/UserModel.php';
-require '../src/Repositories/UserRepository.php';
-require '../src/Services/AuthService.php';
-require '../src/Controllers/AuthController.php';
+require_once '../config/config.php';
+require_once '../src/Models/UserModel.php';
+require_once '../src/Repositories/UserRepository.php';
+require_once '../src/Services/AuthService.php';
+require_once '../src/Controllers/AuthController.php';
 
 $userRepo = new UserRepository($pdo);
 $authService = new AuthService($userRepo);

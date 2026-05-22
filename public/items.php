@@ -1,12 +1,12 @@
 <?php
-require '../config/config.php';
-require '../src/Models/CollectionModel.php';
-require '../src/Models/ItemModel.php';
-require '../src/Repositories/CollectionRepository.php';
-require '../src/Repositories/ItemRepository.php';
-require '../src/Services/ItemService.php';
-require '../src/Services/CollectionService.php';
-require '../src/Controllers/ItemController.php';
+require_once '../config/config.php';
+require_once '../src/Models/CollectionModel.php';
+require_once '../src/Models/ItemModel.php';
+require_once '../src/Repositories/CollectionRepository.php';
+require_once '../src/Repositories/ItemRepository.php';
+require_once '../src/Services/ItemService.php';
+require_once '../src/Services/CollectionService.php';
+require_once '../src/Controllers/ItemController.php';
 
 $collectionRepo = new CollectionRepository($pdo);
 $itemRepo = new ItemRepository($pdo);

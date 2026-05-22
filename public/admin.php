@@ -15,4 +15,4 @@ $controller = new AdminController($adminService);
 
 $stats = $controller->index();
 
-require_once '../src/Views/admin_view.php';
+require '../src/Views/admin_view.php';

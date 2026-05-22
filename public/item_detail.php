@@ -1,13 +1,20 @@
 <?php
-require '../config/config.php';
-require '../src/Models/ItemModel.php';
-require '../src/Repositories/ItemRepository.php';
-require '../src/Services/ItemService.php';
-require '../src/Controllers/ItemDetailController.php';
+require_once '../config/config.php';
+require_once '../src/Models/ItemModel.php';
+require_once '../src/Models/CollectionModel.php';
+require_once '../src/Repositories/ItemRepository.php';
+require_once '../src/Repositories/CollectionRepository.php';
+require_once '../src/Services/ItemService.php';
+require_once '../src/Services/CollectionService.php';
+require_once '../src/Controllers/ItemDetailController.php';
 
 $itemRepo = new ItemRepository($pdo);
+$collectionRepo = new CollectionRepository($pdo);
+
 $itemService = new ItemService($itemRepo);
-$controller = new ItemDetailController($itemService);
+$collectionService = new CollectionService($collectionRepo, $itemRepo);
+
+$controller = new ItemDetailController($itemService, $collectionService);
 
 $viewData = $controller->show();
 extract($viewData);
