@@ -10,6 +10,10 @@ class ItemController {
     }
 
     public function index() {
+        if (empty($_SESSION['user_id'])) {
+            header("Location: login.php");
+            exit;
+        }
         $colId = $_GET['id'] ?? 0;
         $userId = $_SESSION['user_id'] ?? null;
         

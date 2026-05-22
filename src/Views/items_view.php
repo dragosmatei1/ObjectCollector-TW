@@ -226,8 +226,13 @@
 
             fetch(`api_items.php?${formData.toString()}`)
                 .then(response => {
+                    if (response.status === 401 || response.status === 403) {
+                        window.location.href = 'login.php';
+                        throw new Error('Redirecting to login...');
+                    }
+                    
                     if (!response.ok) return response.text().then(text => { throw new Error(text) });
-                    return response.text(); 
+                    return response.text();
                 })
                 .then(rawText => {
                     try {

@@ -1,12 +1,5 @@
 <?php
 require_once '../config/config.php';
-
-if (empty($_SESSION['user_id'])) {
-    header('HTTP/1.1 401 Unauthorized');
-    echo json_encode(['error' => 'Neautorizat']);
-    exit;
-}
-
 require_once '../src/Repositories/CollectionRepository.php';
 require_once '../src/Repositories/ItemRepository.php';
 require_once '../src/Models/CollectionModel.php';
@@ -20,7 +13,7 @@ $itemRepo = new ItemRepository($pdo);
 $collectionService = new CollectionService($collectionRepo, $itemRepo);
 $itemService = new ItemService($itemRepo); 
 
-$userId = $_SESSION['user_id'];
+$userId = $_SESSION['user_id'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
