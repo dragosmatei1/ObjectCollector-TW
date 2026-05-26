@@ -315,6 +315,41 @@
             container.innerHTML = html;
         }
 
+        function executeImport(formData, formElement) {
+            showAlert('Se importă datele...', 'info');
+            
+            fetch('api_import.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    formElement.reset();
+                    showAlert('Datele au fost importate cu succes!', 'success');
+                    loadItemsAsync(1); 
+                } else {
+                    showAlert('Eroare la import: ' + result.message, 'error');
+                }
+            })
+            .catch(error => {
+                showAlert('Eroare critică la comunicarea cu serverul.', 'error');
+                console.error(error);
+            });
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            if (!container) return;
+            const className = type === 'success' ? 'alert-success' : (type === 'error' ? 'error' : 'share-bar');
+            container.innerHTML = `<div class="${className}" style="margin-bottom:15px; padding:10px; border-radius:4px;">${escapeHtml(message)}</div>`;
+        }
+
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text || '').replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+        
         document.addEventListener('DOMContentLoaded', function() {
             const filterForm = document.getElementById('filter-form');
             if (filterForm) {
@@ -382,41 +417,6 @@
             
             loadItemsAsync(startPage);
         });
-
-        function executeImport(formData, formElement) {
-            showAlert('Se importă datele...', 'info');
-            
-            fetch('api_import.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(result => {
-                if (result.success) {
-                    formElement.reset();
-                    showAlert('Datele au fost importate cu succes!', 'success');
-                    loadItemsAsync(1); 
-                } else {
-                    showAlert('Eroare la import: ' + result.message, 'error');
-                }
-            })
-            .catch(error => {
-                showAlert('Eroare critică la comunicarea cu serverul.', 'error');
-                console.error(error);
-            });
-        }
-
-        function showAlert(message, type) {
-            const container = document.getElementById('alert-container');
-            if (!container) return;
-            const className = type === 'success' ? 'alert-success' : (type === 'error' ? 'error' : 'share-bar');
-            container.innerHTML = `<div class="${className}" style="margin-bottom:15px; padding:10px; border-radius:4px;">${escapeHtml(message)}</div>`;
-        }
-
-        function escapeHtml(text) {
-            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return String(text || '').replace(/[&<>"']/g, function(m) { return map[m]; });
-        }
     </script>
 </body>
 </html>
