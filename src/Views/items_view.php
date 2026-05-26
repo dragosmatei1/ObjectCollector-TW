@@ -145,15 +145,14 @@
             .catch(error => console.error('Eroare partajare:', error));
         }
 
-        async function copyShareLink(btnElement) {
+        function copyShareLink(btnElement) {
             const linkText = document.getElementById('share-link-url').innerText;
-            
             const originalText = btnElement.innerText;
             const originalBg = btnElement.style.backgroundColor;
 
             try {
                 if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(linkText);
+                    navigator.clipboard.writeText(linkText);
                 } else {
                     const textArea = document.createElement("textarea");
                     textArea.value = linkText;
