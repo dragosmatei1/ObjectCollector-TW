@@ -54,4 +54,21 @@ class CollectionController {
         echo json_encode(['success' => true]);
         exit;
     }
+
+    public function deleteApi() {
+        $userId = $_SESSION['user_id'] ?? 0;
+        $colId = isset($_GET['id']) && is_numeric($_GET['id']) ? (int)$_GET['id'] : 0;
+
+        if ($colId > 0) {
+            $this->collectionService->deleteCollectionCascade($colId, $userId);
+            
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => true]);
+            exit;
+        }
+        
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => false, 'message' => 'ID-ul colecției este invalid.']);
+        exit;
+    }
 }
