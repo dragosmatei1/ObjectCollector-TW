@@ -9,11 +9,9 @@ class CollectionController {
 
     public function listAllApi() {
         $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-        
         $userId = $_SESSION['user_id'] ?? 0;
 
         $data = $this->collectionService->getPaginatedDashboard($userId, $page);
-
         $collections = $data['collections'] ?? [];
 
         $cleanCollections = [];
@@ -35,6 +33,25 @@ class CollectionController {
 
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($response);
+        exit;
+    }
+
+    public function addApi() {
+        $userId = $_SESSION['user_id'] ?? 0;
+        
+        $name = $_POST['name'] ?? '';
+        $desc = $_POST['desc'] ?? '';
+
+        if (empty($name)) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Numele este obligatoriu']);
+            exit;
+        }
+
+        $this->collectionService->addCollection($userId, $name, $desc);
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true]);
         exit;
     }
 }
