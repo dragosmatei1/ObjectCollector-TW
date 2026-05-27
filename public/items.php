@@ -19,4 +19,6 @@ $controller = new ItemController($itemService, $collectionService);
 $viewData = $controller->index();
 extract($viewData);
 
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none';");
+
 require '../src/Views/items_view.php';

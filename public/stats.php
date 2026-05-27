@@ -12,4 +12,6 @@ $controller = new StatsController($itemService);
 $viewData = $controller->show();
 extract($viewData);
 
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none';");
+
 require '../src/Views/stats_view.php';

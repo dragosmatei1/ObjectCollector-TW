@@ -14,11 +14,7 @@
                 <span style="margin: 0 10px;">|</span>
                 <a href="?id=<?= $itemId ?>&edit=1">Editează</a>
                 <span style="margin: 0 10px;">|</span>
-                <a href="?id=<?= $itemId ?>&delete=1" 
-                    style="color: #e74c3c;" 
-                    onclick="return confirm('ATENȚIE: Obiectul va fi șters definitiv! Ești sigur?');">
-                    Șterge
-                </a>
+                <a href="?id=<?= $itemId ?>&delete=1" class="btn-delete-item" style="color: #e74c3c;">Șterge</a>
             <?php endif; ?>
         <?php else: ?>
             <span style="margin: 0 10px;">|</span>
@@ -30,7 +26,6 @@
     <p style="color:#888;">Din colectia: <strong><?= htmlspecialchars($item->collectionName) ?></strong></p>
 
     <?php if ($editMode): ?>
-
         <div class="add-container">
             <h3>Editează Obiect</h3>
             <form method="post" enctype="multipart/form-data">
@@ -51,9 +46,7 @@
                 <button type="submit" name="edit_item">Salvează modificările</button>
             </form>
         </div>
-
     <?php else: ?>
-
         <div class="detail-container">
             <div class="detail-image">
                 <?php if (!empty($item->itemImagePath)): ?>
@@ -65,37 +58,19 @@
 
             <div class="detail-fields">
                 <table>
-                    <tr>
-                        <th>Categorie</th>
-                        <td><?= htmlspecialchars($item->itemCategory ?? '—') ?></td>
-                    </tr>
-                    <tr>
-                        <th>Valoare Piată</th>
-                        <td><?= $item->marketValue ? $item->marketValue . ' RON' : '—' ?></td>
-                    </tr>
-                    <tr>
-                        <th>Țară Origine</th>
-                        <td><?= htmlspecialchars($item->originCountry ?? '—') ?></td>
-                    </tr>
-                    <tr>
-                        <th>Perioadă Utilizare</th>
-                        <td><?= htmlspecialchars($item->usagePeriod ?? '—') ?></td>
-                    </tr>
-                    <tr>
-                        <th>Etichetă Originală</th>
-                        <td><?= $item->hasOriginalLabel ? '✅ Da' : '❌ Nu' ?></td>
-                    </tr>
+                    <tr><th>Categorie</th><td><?= htmlspecialchars($item->itemCategory ?? '—') ?></td></tr>
+                    <tr><th>Valoare Piată</th><td><?= $item->marketValue ? $item->marketValue . ' RON' : '—' ?></td></tr>
+                    <tr><th>Țară Origine</th><td><?= htmlspecialchars($item->originCountry ?? '—') ?></td></tr>
+                    <tr><th>Perioadă Utilizare</th><td><?= htmlspecialchars($item->usagePeriod ?? '—') ?></td></tr>
+                    <tr><th>Etichetă Originală</th><td><?= $item->hasOriginalLabel ? '✅ Da' : '❌ Nu' ?></td></tr>
                     <?php if (!empty($item->itemHistory)): ?>
-                    <tr>
-                        <th>Istoric</th>
-                        <td><?= nl2br(htmlspecialchars($item->itemHistory)) ?></td>
-                    </tr>
+                    <tr><th>Istoric</th><td><?= nl2br(htmlspecialchars($item->itemHistory)) ?></td></tr>
                     <?php endif; ?>
                 </table>
             </div>
         </div>
-
     <?php endif; ?>
 
+    <script src="js/item_detail.js"></script>
 </body>
 </html>
