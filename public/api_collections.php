@@ -1,7 +1,12 @@
 <?php
 require_once '../config/config.php';
+require_once '../src/Services/JWTService.php';
 
-if (empty($_SESSION['user_id'])) {
+$jwtService = new JWTService(JWT_SECRET);
+$token = $_COOKIE['auth_token'] ?? null;
+$user = $token ? $jwtService->decodeToken($token) : null;
+
+if (!$user) {
     header('HTTP/1.1 401 Unauthorized');
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => 'Neautorizat']);
@@ -19,7 +24,7 @@ $collectionRepo = new CollectionRepository($pdo);
 $itemRepo = new ItemRepository($pdo);
 $collectionService = new CollectionService($collectionRepo, $itemRepo);
 
-$controller = new CollectionController($collectionService);
+$controller = new CollectionController($collectionService, $jwtService);
 
 $method = $_SERVER['REQUEST_METHOD'];
 

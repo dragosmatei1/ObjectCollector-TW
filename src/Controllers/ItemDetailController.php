@@ -3,20 +3,26 @@
 class ItemDetailController {
     private $itemService;
     private $collectionService;
+    private $jwtService;
 
-    public function __construct($itemService, $collectionService) {
+    public function __construct($itemService, $collectionService, $jwtService) {
         $this->itemService = $itemService;
         $this->collectionService = $collectionService;
+        $this->jwtService = $jwtService;
     }
 
     public function show() {
-        if (!isset($_SESSION['user_id'])) {
+        $token = $_COOKIE['auth_token'] ?? null;
+        $user = $token ? $this->jwtService->decodeToken($token) : null;
+        
+        if (!$user) {
             header("Location: login.php");
             exit;
         }
-        $userId = $_SESSION['user_id'];
-
+        
+        $userId = $user['userId'];
         $itemId = $_GET['id'] ?? null;
+        
         if (!$itemId) {
             header("Location: index.php");
             exit;
@@ -61,7 +67,8 @@ class ItemDetailController {
             'isOwner' => $isOwner,
             'itemId' => $itemId,
             'editMode' => isset($_GET['edit']),
-            'page' => $_GET['page'] ?? 1
+            'page' => $_GET['page'] ?? 1,
+            'user' => $user
         ];
     }
 }

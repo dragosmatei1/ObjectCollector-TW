@@ -17,12 +17,12 @@
             <a href="logout.php">Logout</a>
         </div>
         
-        <h1 style="margin: 15px 0 5px 0; font-size: 24px;">Salut, <?= htmlspecialchars($_SESSION['username']) ?>!</h1>
+        <h1 style="...">Salut, <?= htmlspecialchars($user['username']) ?>!</h1>
     </div>
 
     <div class="items-body">
         <aside class="sidebar">
-            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+            <?php if (isset($user['role']) && $user['role'] === 'admin'): ?>
                 <div class="sidebar-box" style="background-color: #fff3cd; border-color: #ffeeba;">
                     <div class="sidebar-box-title">⚙️ Administrare Globală</div>
                     <a href="admin.php" style="display: block; text-align: center; padding: 8px; background: #856404; color: white !important; border-radius: 6px; font-size: 13px; font-weight: bold; text-decoration: none;">Deschide Panou Admin</a>

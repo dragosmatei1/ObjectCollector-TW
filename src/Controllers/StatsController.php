@@ -2,22 +2,28 @@
 
 class StatsController {
     private $itemService;
+    private $jwtService;
 
-    public function __construct($itemService) {
+    public function __construct($itemService, $jwtService) {
         $this->itemService = $itemService;
+        $this->jwtService = $jwtService;
     }
 
     public function show() {
-        if (!isset($_SESSION['user_id'])) {
+        $token = $_COOKIE['auth_token'] ?? null;
+        $user = $token ? $this->jwtService->decodeToken($token) : null;
+        
+        if (!$user) {
             header("Location: login.php");
             exit;
         }
 
-        $userId = $_SESSION['user_id'];
+        $userId = $user['userId'];
         $rankings = $this->itemService->getTopCategories($userId, 10);
 
         return [
-            'rankings' => $rankings
+            'rankings' => $rankings,
+            'user' => $user
         ];
     }
 }

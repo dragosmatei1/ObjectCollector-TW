@@ -2,34 +2,30 @@
 
 class AuthService {
     private $userRepo;
+    private $jwtService;
 
-    public function __construct($userRepo) {
+    public function __construct($userRepo, $jwtService) {
         $this->userRepo = $userRepo;
+        $this->jwtService = $jwtService;
     }
 
     public function login($username, $password) {
         $user = $this->userRepo->findByUsername($username);
 
         if ($user && password_verify($password, $user->passwordHash)) {
-            $_SESSION['user_id'] = $user->userId;
-            $_SESSION['username'] = $user->username;
-            $_SESSION['role'] = $user->role;
-            return true;
+            $payload = [
+                'userId' => $user->userId,
+                'username' => $user->username,
+                'role' => $user->role,
+                'exp' => time() + 3600
+            ];
+            return $this->jwtService->generateToken($payload);
         }
         return false;
     }
 
     public function register($username, $email, $password) {
         $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-
-        try {
-            return $this->userRepo->create($username, $email, $hashedPassword);
-        } catch (Exception $e) {
-            throw new Exception("Numele sau email-ul există deja!");
-        }
-    }
-
-    public function logout() {
-        session_destroy();
+        return $this->userRepo->create($username, $email, $hashedPassword);
     }
 }

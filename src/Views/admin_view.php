@@ -8,7 +8,7 @@
 <body>
     <div style="max-width: 800px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; border-radius: 5px;">
         <h2>🛠️ Modul de Administrare Globală</h2>
-        <p>Sesiune activă ca: <strong><?= htmlspecialchars($_SESSION['username']) ?></strong></p>
+        <p>Sesiune activă ca: <strong><?= htmlspecialchars($user['username']) ?></strong></p>
         
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
         

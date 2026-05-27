@@ -3,20 +3,29 @@
 class ItemController {
     private $itemService;
     private $collectionService;
+    private $jwtService;
 
-    public function __construct($itemService, $collectionService) {
+    public function __construct($itemService, $collectionService, $jwtService) {
         $this->itemService = $itemService;
         $this->collectionService = $collectionService;
+        $this->jwtService = $jwtService;
+    }
+
+    private function getAuthUser() {
+        $token = $_COOKIE['auth_token'] ?? null;
+        return $token ? $this->jwtService->decodeToken($token) : null;
     }
 
     public function index() {
-        if (empty($_SESSION['user_id'])) {
+        $user = $this->getAuthUser();
+        
+        if (!$user) {
             header("Location: login.php");
             exit;
         }
 
         $colId = (int)($_GET['id'] ?? 0);
-        $userId = $_SESSION['user_id'];
+        $userId = $user['userId'];
         
         try {
             $collection = $this->collectionService->getCollectionById($colId);
@@ -33,7 +42,8 @@ class ItemController {
                 'collection' => $collection,
                 'isOwner' => $isOwner,
                 'isShared' => $isShared,
-                'colId' => $colId
+                'colId' => $colId,
+                'user' => $user
             ];
 
         } catch (Exception $e) {
@@ -44,7 +54,9 @@ class ItemController {
     public function listApi() {
         $colId = (int)($_GET['id'] ?? 0);
         $page = (int)($_GET['page'] ?? 1);
-        $userId = $_SESSION['user_id'] ?? null;
+        
+        $user = $this->getAuthUser();
+        $userId = $user ? $user['userId'] : null;
 
         try {
             $collection = $this->collectionService->getCollectionById($colId);
@@ -99,7 +111,14 @@ class ItemController {
     }
 
     public function addApi() {
-        $userId = $_SESSION['user_id'] ?? null;
+        $user = $this->getAuthUser();
+        
+        if (!$user) {
+            header('HTTP/1.1 401 Unauthorized');
+            $this->sendJson(['success' => false, 'message' => 'Neautorizat']);
+        }
+        
+        $userId = $user['userId'];
         $colId = (int)($_POST['collectionId'] ?? 0);
         
         try {
@@ -118,7 +137,14 @@ class ItemController {
     }
 
     public function toggleSharingApi() {
-        $userId = $_SESSION['user_id'] ?? null;
+        $user = $this->getAuthUser();
+        
+        if (!$user) {
+            header('HTTP/1.1 401 Unauthorized');
+            $this->sendJson(['success' => false, 'message' => 'Neautorizat']);
+        }
+
+        $userId = $user['userId'];
         $colId = (int)($_POST['collectionId'] ?? 0);
         $newStatus = (int)($_POST['isShared'] ?? 0);
         

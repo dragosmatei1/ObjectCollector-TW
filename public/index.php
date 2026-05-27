@@ -1,11 +1,19 @@
 <?php
 require_once '../config/config.php';
+require_once '../src/Services/JWTService.php';
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+$token = $_COOKIE['auth_token'] ?? null;
+
+if (!$token) {
+    header('Location: login.php');
+    exit;
 }
 
-if (empty($_SESSION['username'])) {
+$jwtService = new JWTService(JWT_SECRET);
+$user = $jwtService->decodeToken($token);
+
+if (!$user) {
+    setcookie("auth_token", "", time() - 3600, "/");
     header('Location: login.php');
     exit;
 }
