@@ -13,6 +13,7 @@ class AuthService {
         if ($user && password_verify($password, $user->passwordHash)) {
             $_SESSION['user_id'] = $user->userId;
             $_SESSION['username'] = $user->username;
+            $_SESSION['role'] = $user->role;
             return true;
         }
         return false;

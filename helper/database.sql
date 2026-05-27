@@ -6,7 +6,8 @@ CREATE TABLE users (
     username VARCHAR(50) NOT NULL UNIQUE,
     emailAddress VARCHAR(100) NOT NULL UNIQUE,
     passwordHash VARCHAR(255) NOT NULL,
-    registrationDate DATETIME DEFAULT CURRENT_TIMESTAMP
+    registrationDate DATETIME DEFAULT CURRENT_TIMESTAMP,
+    role VARCHAR(20) NOT NULL DEFAULT 'user'
 );
 
 CREATE TABLE collections (
