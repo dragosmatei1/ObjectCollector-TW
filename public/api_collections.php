@@ -21,8 +21,12 @@ $collectionService = new CollectionService($collectionRepo, $itemRepo);
 
 $controller = new CollectionController($collectionService);
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$method = $_SERVER['REQUEST_METHOD'];
+
+if ($method === 'POST') {
     $controller->addApi();
+} elseif ($method === 'DELETE') {
+    $controller->deleteApi();
 } else {
     $controller->listAllApi();
 }

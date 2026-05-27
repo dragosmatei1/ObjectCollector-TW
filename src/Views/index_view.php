@@ -168,7 +168,9 @@
     }
 
     function deleteCollectionAsync(collectionId) {
-        fetch(`api_delete_collection.php?id=${collectionId}`)
+        fetch(`api_collections.php?id=${collectionId}`, {
+            method: 'DELETE'
+        })
             .then(response => response.json())
             .then(result => {
                 if (result.success) {
