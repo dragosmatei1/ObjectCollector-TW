@@ -6,11 +6,17 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once '../src/Repositories/AdminRepository.php';
+require_once '../src/Repositories/ItemRepository.php';
+require_once '../src/Repositories/CollectionRepository.php';
 require_once '../src/Services/AdminService.php';
+require_once '../src/Services/CollectionService.php';
 require_once '../src/Controllers/AdminController.php';
 
 $adminRepo = new AdminRepository($pdo);
-$adminService = new AdminService($adminRepo);
+$itemRepo = new ItemRepository($pdo);
+$collectionRepo = new CollectionRepository($pdo);
+$collectionService = new CollectionService($collectionRepo, $itemRepo);
+$adminService = new AdminService($adminRepo, $collectionService);
 $controller = new AdminController($adminService);
 
 $stats = $controller->index();

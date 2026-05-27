@@ -12,6 +12,12 @@ class AdminController {
             exit;
         }
 
+        if (isset($_GET['delete_user'])) {
+            $this->adminService->removeUser($_GET['delete_user']);
+            header('Location: admin.php');
+            exit;
+        }
+
         return $this->adminService->getDashboardData();
     }
 }
