@@ -66,7 +66,6 @@ function renderSharingBar(isShared) {
 
     const fullUrl = `http://${window.location.host}/ObjectCollector-TW/public/items.php?id=${currentCollectionId}`;
 
-    // CSP UPDATE: Fără onclick în HTML
     if (isShared) {
         container.innerHTML = `
             <div class="share-bar">

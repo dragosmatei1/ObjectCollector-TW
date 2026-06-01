@@ -2,7 +2,7 @@
 
 class CollectionController {
     private $collectionService;
-    private $jwtService; // Adăugăm serviciul JWT
+    private $jwtService;
 
     public function __construct($collectionService, $jwtService) {
         $this->collectionService = $collectionService;
