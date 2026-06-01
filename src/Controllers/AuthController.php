@@ -34,6 +34,20 @@ class AuthController {
         return ['error' => $error];
     }
 
+    public function handleRegister() {
+        $error = null;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $this->authService->register($_POST['username'], $_POST['email'], $_POST['password']);
+                header("Location: login.php");
+                exit;
+            } catch (Exception $e) {
+                $error = $e->getMessage();
+            }
+        }
+        return ['error' => $error];
+    }
+
     public function handleLogout() {
         setcookie("auth_token", "", time() - 3600, "/");
         header("Location: login.php");
