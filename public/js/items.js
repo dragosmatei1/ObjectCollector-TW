@@ -7,7 +7,7 @@ function toggleSharingAsync(targetStatus) {
     formData.append('collectionId', currentCollectionId);
     formData.append('isShared', targetStatus);
 
-    fetch('api_items.php', {
+    fetch('api.php?action=items', {
         method: 'POST',
         body: formData
     })
@@ -97,7 +97,7 @@ function loadItemsAsync(page = 1) {
 
     gridContainer.innerHTML = '<p class="no-items">Se încarcă obiectele...</p>';
 
-    fetch(`api_items.php?${formData.toString()}`)
+    fetch(`api.php?action=items&${formData.toString()}`)
         .then(response => {
             if (response.status === 401 || response.status === 403) {
                 window.location.href = 'login.php';
@@ -193,7 +193,7 @@ function renderPagination(currentPage, totalPages) {
 
 function executeImport(formData, formElement) {
     showAlert('Se importă datele...', 'info');
-    fetch('api_import.php', {
+    fetch('api.php?action=import', {
         method: 'POST',
         body: formData
     })
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData(this);
             formData.append('collectionId', currentCollectionId);
 
-            fetch('api_items.php', {
+            fetch('api.php?action=items', {
                 method: 'POST',
                 body: formData
             })

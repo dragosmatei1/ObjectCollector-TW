@@ -5,7 +5,7 @@ function loadCollectionsAsync(page = 1) {
     const listContainer = document.getElementById('collections-list-container');
     const paginationContainer = document.getElementById('pagination-container');
 
-    fetch(`api_collections.php?page=${page}`)
+    fetch(`api.php?action=collections&page=${page}`)
         .then(response => {
             if (!response.ok) return response.text().then(text => { throw new Error(text) });
             return response.json();
@@ -72,7 +72,7 @@ function renderPaginationButtons(currentPage, totalPages) {
 }
 
 function deleteCollectionAsync(collectionId) {
-    fetch(`api_collections.php?id=${collectionId}`, {
+    fetch(`api.php?action=collections&id=${collectionId}`, {
         method: 'DELETE'
     })
     .then(response => response.json())
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             const formData = new FormData(this);
 
-            fetch('api_collections.php', {
+            fetch('api.php?action=collections', {
                 method: 'POST',
                 body: formData
             })
