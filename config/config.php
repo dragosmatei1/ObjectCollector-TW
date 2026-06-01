@@ -5,7 +5,7 @@ $user = 'root';
 $pass = '';
 $charset = 'utf8mb4';
 
-define('JWT_SECRET', 'o_cheie_foarte_secreta_si_lunga_de_schimbat_in_productie');
+define('JWT_SECRET', 'o_cheie_secreta_si_lunga_greu_de_spart');
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
 $options = [

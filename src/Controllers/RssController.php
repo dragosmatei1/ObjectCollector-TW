@@ -25,7 +25,7 @@ class RssController {
     public function outputFeed() {
         header("Content-Type: application/rss+xml; charset=UTF-8");
         
-        $userId = $this->getUserId(); // Preluăm automat ID-ul
+        $userId = $this->getUserId();
 
         if ($userId === 0) {
             return ['rankings' => []];
