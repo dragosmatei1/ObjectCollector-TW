@@ -35,8 +35,8 @@ class ItemRepository {
             $params[] = "%" . $filters['category'] . "%";
         }
         if (!empty($filters['country'])) {
-            $query .= " AND originCountry = ?";
-            $params[] = $filters['country'];
+            $query .= " AND originCountry LIKE ?";
+            $params[] = "%" . $filters['country'] . "%";
         }
         if (!empty($filters['min_price'])) {
             $query .= " AND marketValue >= ?";
@@ -47,8 +47,8 @@ class ItemRepository {
             $params[] = $filters['max_price'];
         }
         if (!empty($filters['period'])) {
-            $query .= " AND usagePeriod = ?";
-            $params[] = $filters['period'];
+            $query .= " AND usagePeriod LIKE ?";
+            $params[] = "%" . $filters['period'] . "%";
         }
         if (isset($filters['eticheta']) && $filters['eticheta'] !== '') {
             $query .= " AND hasOriginalLabel = ?";
