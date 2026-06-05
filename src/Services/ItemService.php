@@ -94,7 +94,7 @@ class ItemService {
         if (!$item) return null;
 
         if (!empty($item->itemImagePath)) {
-            $filePath = $item->itemImagePath;
+            $filePath = $_SERVER['DOCUMENT_ROOT'] . '/ObjectCollector-TW/public/' . $item->itemImagePath;
             if (file_exists($filePath)) {
                 unlink($filePath);
             }
