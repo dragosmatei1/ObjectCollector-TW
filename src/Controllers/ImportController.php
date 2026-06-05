@@ -18,9 +18,9 @@ class ImportController {
 
         try {
             if ($importType === 'csv') {
-                $this->processCsv($colId);
+                $this->processFile($colId, 'csv_file', 'csv', ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel']);
             } elseif ($importType === 'json') {
-                $this->processJson($colId);
+                $this->processFile($colId, 'json_file', 'json', ['application/json', 'text/plain']);
             } else {
                 $this->sendJson(['success' => false, 'message' => 'Tip de import necunoscut.']);
             }
@@ -29,35 +29,38 @@ class ImportController {
         }
     }
 
-    private function processCsv($colId) {
-        if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] === UPLOAD_ERR_OK) {
-            $fileTmpPath = $_FILES['csv_file']['tmp_name'];
-            
-            $result = $this->importService->importCsv($colId, $fileTmpPath);
-            
-            if ($result) {
-                $this->sendJson(['success' => true]);
-            } else {
-                $this->sendJson(['success' => false, 'message' => 'Eroare la citirea sau parsarea fișierului CSV.']);
-            }
-        } else {
-            $this->sendJson(['success' => false, 'message' => 'Fișierul CSV lipsește sau a eșuat la încărcare.']);
+    private function processFile($colId, $fileInputName, $expectedExtension, $allowedMimeTypes) {
+        if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] !== UPLOAD_ERR_OK) {
+            $this->sendJson(['success' => false, 'message' => 'Fișierul lipsește sau a eșuat la încărcare.']);
+            return;
         }
-    }
 
-    private function processJson($colId) {
-        if (isset($_FILES['json_file']) && $_FILES['json_file']['error'] === UPLOAD_ERR_OK) {
-            $fileTmpPath = $_FILES['json_file']['tmp_name'];
-            
-            $result = $this->importService->importJson($colId, $fileTmpPath);
-            
-            if ($result) {
-                $this->sendJson(['success' => true]);
-            } else {
-                $this->sendJson(['success' => false, 'message' => 'Format JSON invalid sau structură incorectă a obiectelor.']);
-            }
+        $fileTmpPath = $_FILES[$fileInputName]['tmp_name'];
+        $fileName = $_FILES[$fileInputName]['name'];
+
+        $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        if ($extension !== $expectedExtension) {
+            $this->sendJson(['success' => false, 'message' => "Eroare: Sunt permise doar fișierele cu extensia .$expectedExtension!"]);
+            return;
+        }
+
+        $mimeType = mime_content_type($fileTmpPath);
+        if (!in_array($mimeType, $allowedMimeTypes)) {
+            $this->sendJson(['success' => false, 'message' => "Eroare: Conținutul fișierului nu este un $expectedExtension valid!"]);
+            return;
+        }
+
+        $result = false;
+        if ($expectedExtension === 'csv') {
+            $result = $this->importService->importCsv($colId, $fileTmpPath);
         } else {
-            $this->sendJson(['success' => false, 'message' => 'Fișierul JSON lipsește sau a eșuat la încărcare.']);
+            $result = $this->importService->importJson($colId, $fileTmpPath);
+        }
+
+        if ($result) {
+            $this->sendJson(['success' => true]);
+        } else {
+            $this->sendJson(['success' => false, 'message' => "Eroare la parsarea datelor din fișierul $expectedExtension."]);
         }
     }
 
