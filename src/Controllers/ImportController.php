@@ -35,6 +35,12 @@ class ImportController {
             return;
         }
 
+        $maxFileSize = 5 * 1024 * 1024;
+        if ($_FILES[$fileInputName]['size'] > $maxFileSize) {
+            $this->sendJson(['success' => false, 'message' => 'Fișierul este prea mare! Maxim 5MB.']);
+            return;
+        }
+
         $fileTmpPath = $_FILES[$fileInputName]['tmp_name'];
         $fileName = $_FILES[$fileInputName]['name'];
 
