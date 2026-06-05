@@ -76,6 +76,13 @@ class ItemService {
         if (!empty($file['name'])) {
             $newImg = $this->uploadAndProcessImage($file);
             if ($newImg) {
+                // Delete old image from disk if it exists
+                if (!empty($imagePath)) {
+                    $oldFilePath = $_SERVER['DOCUMENT_ROOT'] . '/ObjectCollector-TW/public/' . $imagePath;
+                    if (file_exists($oldFilePath)) {
+                        unlink($oldFilePath);
+                    }
+                }
                 $imagePath = $newImg;
             }
         }
