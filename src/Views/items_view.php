@@ -70,7 +70,7 @@
                 <form id="add-item-form">
                     <input type="text" name="itemName" placeholder="Denumire Obiect" required>
                     <input type="text" name="itemCategory" placeholder="Categorie" required>
-                    <input type="number" step="0.01" name="marketValue" placeholder="Valoare Piață (RON)" required>
+                    <input type="number" step="10" name="marketValue" placeholder="Valoare Piață (RON)" required>
                     <input type="text" name="originCountry" placeholder="Țara Origine">
                     <input type="text" name="usagePeriod" placeholder="Perioadă utilizare">
                     <textarea name="itemHistory" placeholder="Istoric obiect" rows="3"></textarea>
