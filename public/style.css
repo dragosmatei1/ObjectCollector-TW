@@ -1,7 +1,4 @@
-/* ══════════════════════════════════════════
-   GLOBAL — Reset si stiluri de baza
-   Aplicat pe toate paginile
-══════════════════════════════════════════ */
+/* GLOBAL — Reset si stiluri de baza */
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #f0f2f5;
@@ -11,18 +8,41 @@ body {
     align-items: center;
 }
 
+/* Card alb centrat — folosit pe login, register */
+.container {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 800px;
+    margin: 40px auto;
+}
+
+/* Layout orizontal pentru doua formulare alaturate */
+.forms-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    margin-bottom: 30px;
+}
+
 /* Titluri globale */
-h1, h2, h3 {
+h1, h2, h3 { 
     color: #2c3e50;
 }
 
 /* Linkuri globale */
-a {
+a { 
     color: #3498db;
     text-decoration: none;
     font-weight: 500;
 }
-a:hover {
+
+a:hover { 
     text-decoration: underline;
 }
 
@@ -35,9 +55,9 @@ form {
 }
 
 /* Inputuri globale */
-input[type="text"],
-input[type="email"],
-input[type="password"],
+input[type="text"], 
+input[type="email"], 
+input[type="password"], 
 input[type="number"],
 textarea {
     padding: 12px;
@@ -60,72 +80,49 @@ button {
     font-weight: bold;
     transition: background 0.3s;
 }
-button:hover {
-    background-color: #27ae60;
+
+button:hover { 
+    background-color: #27ae60; 
 }
 
-/* Tabele globale */
+/* Tabele globale — stats, item_detail, admin */
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
     background: #fff;
 }
+
 th, td {
     padding: 15px;
     text-align: left;
     border-bottom: 1px solid #eee;
 }
+
+/* Header tabel */
 th {
     background-color: #34495e;
     color: white;
     text-transform: uppercase;
     font-size: 13px;
 }
-tr:hover {
-    background-color: #f9f9f9;
+
+tr:hover { 
+    background-color: #f9f9f9; 
 }
 
 /* Mesaje de eroare si succes globale */
-.error {
+.error { 
     color: #e74c3c;
-    font-weight: bold;
+    font-weight: bold; 
 }
-.success {
+
+.success { 
     color: #27ae60;
-    font-weight: bold;
+    font-weight: bold; 
 }
 
-/* ══════════════════════════════════════════
-   CONTAINER — Pagini centrate simplu
-   Folosit pe: login, register
-══════════════════════════════════════════ */
-.container {
-    background: #fff;
-    padding: 30px;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 800px;
-    margin: 40px auto;
-    box-sizing: border-box;
-}
-
-/* ══════════════════════════════════════════
-   PAGE-CENTERED — Wrapper centrat
-   Folosit pe: stats_view
-══════════════════════════════════════════ */
-.page-centered {
-    width: 100%;
-    max-width: 800px;
-    margin: 40px auto;
-    padding: 0 20px;
-    box-sizing: border-box;
-}
-
-/* ══════════════════════════════════════════
-   RSS BOX — Sectiunea RSS din stats
-   Folosit pe: stats_view
-══════════════════════════════════════════ */
+/* Sectiunea RSS din stats_view */
 .rss-box {
     margin-top: 30px;
     padding: 15px;
@@ -134,10 +131,7 @@ tr:hover {
     text-align: center;
 }
 
-/* ══════════════════════════════════════════
-   MENU BAR — Bara de navigare inchisa
-   Folosit pe: items_view, item_detail_view
-══════════════════════════════════════════ */
+/* MENU BAR — Bara de navigare inchisa -> items_view, item_detail_view */
 .menu {
     width: 100%;
     max-width: 100%;
@@ -148,73 +142,53 @@ tr:hover {
     box-sizing: border-box;
     align-self: stretch;
 }
+/* Linkuri din bara de navigare */
 .menu a { color: #ecf0f1; }
 .menu a:hover { color: #2ecc71; text-decoration: none; }
 
-/* ══════════════════════════════════════════
-   MENU SIMPLE — Bara de navigare simpla
-   Folosit pe: index_view
-══════════════════════════════════════════ */
-.menu-simple {
-    text-align: center;
-    margin: 8px 0 16px;
-}
-.menu-simple a {
-    color: #3498db;
-    font-weight: 500;
-}
-
-/* ══════════════════════════════════════════
-   ITEMS LAYOUT — Layout principal pagina items
-   Folosit pe: items_view
-══════════════════════════════════════════ */
+/* ITEMS LAYOUT — Layout principal pagina items -> items_view, index_view */
 .items-layout {
     display: flex;
     flex-wrap: wrap;
     gap: 0;
     width: 100%;
-    max-width: 1400px;
     align-items: flex-start;
     padding: 0 20px 40px;
     box-sizing: border-box;
     align-self: stretch;
 }
 
-/* Bara de sus din items (meniu + share bar) */
+/* Bara de sus — contine meniu, share-bar, alert */
 .items-topbar {
     width: 100%;
     margin-bottom: 16px;
 }
+
+/* Meniul din topbar are border-radius spre deosebire de cel global */
 .items-topbar .menu {
     border-radius: 8px;
     margin: 0 0 10px;
 }
 
-/* Wrapper sidebar + grid */
+/* Wrapper orizontal pentru sidebar + grila de obiecte */
 .items-body {
     display: flex;
-    flex-wrap: wrap;
     gap: 24px;
     width: 100%;
-    min-width: 0;
     align-items: flex-start;
 }
 
-/* ══════════════════════════════════════════
-   SIDEBAR — Coloana stanga din items
-   Contine: cautare, adaugare obiect, import, export
-══════════════════════════════════════════ */
+/* SIDEBAR — Coloana stanga din items ->cautare, adaugare obiect, import, export */
 .sidebar {
     width: 260px;
     min-width: 220px;
     flex-shrink: 0;
-    flex-grow: 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-/* Container individual din sidebar */
+/* Container individual din sidebar (cautare, adaugare etc.) */
 .sidebar-box {
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -232,13 +206,22 @@ tr:hover {
     font-size: 15px;
 }
 
-/* Inputuri din sidebar */
+/* Stiluri pentru fieldset legacy din sidebar */
+.sidebar fieldset legend {
+    font-weight: bold;
+    color: #2c3e50;
+    padding: 0 6px;
+}
+
+/* Formulare din sidebar — mai compacte decat cele globale */
 .sidebar form {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 0;
 }
+
+/* Inputuri din sidebar — mai mici decat cele globale */
 .sidebar input[type="text"],
 .sidebar input[type="number"],
 .sidebar textarea {
@@ -249,13 +232,15 @@ tr:hover {
     width: 100%;
     box-sizing: border-box;
 }
+
+/* Butoane din sidebar — mai mici decat cele globale */
 .sidebar button {
     padding: 9px;
     font-size: 14px;
     margin-top: 4px;
 }
 
-/* Interval pret din filtrul de cautare */
+/* Inputurile Min/Max pentru intervalul de pret */
 .price-range {
     display: flex;
     gap: 6px;
@@ -272,7 +257,7 @@ tr:hover {
     font-size: 14px;
 }
 
-/* Link Reseteaza filtru */
+/* Link Reseteaza filtrul de cautare */
 .btn-reset {
     display: block;
     text-align: center;
@@ -281,12 +266,14 @@ tr:hover {
     color: #888;
 }
 
-/* Butoane Export */
+/* Wrapper pentru butoanele de export din sidebar */
 .export-links {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
+
+/* Butoane Export CSV / Export PDF */
 .btn-export {
     display: block;
     text-align: center;
@@ -300,10 +287,7 @@ tr:hover {
 }
 .btn-export:hover { background: #2c3e50; text-decoration: none; }
 
-/* ══════════════════════════════════════════
-   ITEMS MAIN — Zona principala cu grila de obiecte
-   Folosit pe: items_view
-══════════════════════════════════════════ */
+/* ITEMS MAIN — Zona principala cu grila de obiecte -> items_view, index_view */
 .items-main { flex: 1; min-width: 0; }
 
 /* Grila de carduri — 4 coloane pe desktop */
@@ -313,10 +297,7 @@ tr:hover {
     gap: 18px;
 }
 
-/* ══════════════════════════════════════════
-   ITEM CARD — Card individual pentru un obiect
-   Folosit pe: items_view, index_view
-══════════════════════════════════════════ */
+/* ITEM CARD — Card individual pentru un obiect -> items_view, index_view */
 .item-card {
     background: #fff;
     border: 1px solid #e0e0e0;
@@ -328,17 +309,18 @@ tr:hover {
 }
 .item-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.10); }
 
-/* Categoria obiectului */
+/* Categoria obiectului — afisata sus in card */
 .item-card-category {
     text-align: center;
     font-size: 13px;
     font-weight: 600;
     color: #555;
-    padding: 10px 10px 8px;
+    padding: 10px 10px 0;
     border-bottom: 1px solid #f0f0f0;
+    padding-bottom: 8px;
 }
 
-/* Zona imaginii din card */
+/* Zona imaginii — inaltime fixa pentru aliniere consistenta */
 .item-card-image {
     width: 100%;
     height: 140px;
@@ -348,6 +330,7 @@ tr:hover {
     justify-content: center;
     overflow: hidden;
 }
+/* Imaginea se scaleza fara taiere */
 .item-card-image img {
     width: 100%;
     height: 100%;
@@ -355,14 +338,13 @@ tr:hover {
     padding: 8px;
     box-sizing: border-box;
 }
-
-/* Placeholder cand nu exista imagine */
+/* Placeholder afisat cand obiectul nu are imagine */
 .no-image-placeholder {
     color: #bbb;
     font-size: 13px;
 }
 
-/* Corpul cardului */
+/* Corpul cardului — flex column pentru a impinge link-ul la baza */
 .item-card-body {
     padding: 12px;
     display: flex;
@@ -370,7 +352,7 @@ tr:hover {
     flex: 1;
 }
 
-/* Numele obiectului */
+/* Numele obiectului — min-height pentru aliniere consistenta intre carduri */
 .item-card-name {
     font-size: 15px;
     font-weight: bold;
@@ -380,7 +362,7 @@ tr:hover {
     margin-bottom: 4px;
 }
 
-/* Perioada de utilizare */
+/* Perioada de utilizare — min-height rezerva spatiu chiar daca lipseste */
 .item-card-period {
     font-size: 13px;
     color: #777;
@@ -389,7 +371,7 @@ tr:hover {
     margin-bottom: 4px;
 }
 
-/* Badge-uri */
+/* Zona badge-urilor ETICHETA + check/x */
 .item-card-badges {
     display: flex;
     align-items: center;
@@ -399,7 +381,7 @@ tr:hover {
     margin-bottom: 4px;
 }
 
-/* Badge-ul ETICHETA */
+/* Badge-ul negru ETICHETA */
 .badge-eticheta {
     background: #2c3e50;
     color: white;
@@ -410,7 +392,7 @@ tr:hover {
     letter-spacing: 0.5px;
 }
 
-/* Tara si pretul */
+/* Tara de origine si valoarea de piata */
 .item-card-footer {
     display: flex;
     justify-content: space-between;
@@ -420,9 +402,11 @@ tr:hover {
     margin-top: 10px;
     margin-bottom: 4px;
 }
+
+/* Valoarea de piata — bold si culoare inchisa */
 .item-card-value { font-weight: 600; color: #2c3e50; }
 
-/* Link "Vezi detalii" */
+/* Link "Vezi detalii" — intotdeauna la baza cardului */
 .item-card-link {
     display: block;
     text-align: center;
@@ -433,10 +417,8 @@ tr:hover {
     font-size: 14px;
 }
 
-/* ══════════════════════════════════════════
-   NOTIFICARI — Mesaje de sistem
-   Folosit pe: items_view
-══════════════════════════════════════════ */
+/* NOTIFICARI — Mesaje de sistem -> items_view */
+/* Mesaj verde afisat dupa import CSV reusit */
 .alert-success {
     width: 100%;
     background: #d4edda;
@@ -446,9 +428,10 @@ tr:hover {
     border-radius: 6px;
     margin-bottom: 10px;
     box-sizing: border-box;
+    align-self: stretch;
 }
 
-/* Bara de partajare colectie */
+/* Bara cu link-ul de partajare al colectiei */
 .share-bar {
     width: 100%;
     background: #fff;
@@ -458,17 +441,18 @@ tr:hover {
     margin-bottom: 10px;
     font-size: 14px;
     box-sizing: border-box;
+    align-self: stretch;
 }
 
-/* Badge-uri publice/private */
+/* Badge-uri pentru status colectie publica/privata */
 .badge { padding: 3px 10px; border-radius: 4px; color: white; font-size: 13px; text-decoration: none; margin-left: 8px; }
 .badge-green { background: #2ecc71; }
 .badge-red { background: #e74c3c; }
 
-/* Mesaj cand nu exista obiecte */
+/* Mesaj afisat cand colectia nu are obiecte */
 .no-items { color: #888; font-size: 16px; margin-top: 40px; }
 
-/* Paginare */
+/* Paginare — items_view si index_view */
 .pagination {
     display: flex;
     align-items: center;
@@ -477,10 +461,37 @@ tr:hover {
     margin-top: 24px;
 }
 
-/* ══════════════════════════════════════════
-   ITEM DETAIL — Pagina de detalii obiect
-   Folosit pe: item_detail_view
-══════════════════════════════════════════ */
+/* RESPONSIVE — Breakpoints */
+/* 3 coloane pe ecrane medii */
+@media (max-width: 1100px) {
+    .items-grid { grid-template-columns: repeat(3, 1fr); }
+}
+/* Sub 950px: sidebar si grid se stivuiesc vertical */
+@media (max-width: 950px) {
+    .items-layout { flex-direction: column; }
+    .items-body { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 0; }
+    .items-main { width: 100%; }
+    .items-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* 1 coloana pe mobile */
+@media (max-width: 500px) {
+    .items-grid { grid-template-columns: 1fr; }
+}
+
+/* MENU SIMPLE — Bara de navigare simpla -> index_view */
+.menu-simple {
+    text-align: center;
+    margin: 8px 0 16px;
+}
+
+.menu-simple a {
+    color: #3498db;
+    font-weight: 500;
+}
+
+/* ITEM DETAIL — Pagina de detalii obiect -> item_detail_view */
+/* Wrapper principal: imagine sus centrata, tabel jos */
 .detail-container {
     display: flex;
     flex-direction: column;
@@ -489,7 +500,7 @@ tr:hover {
     gap: 24px;
 }
 
-/* Zona imaginii mari */
+/* Zona imaginii mari cu fundal gri deschis */
 .detail-image {
     display: flex;
     justify-content: center;
@@ -499,6 +510,8 @@ tr:hover {
     padding: 16px;
     box-sizing: border-box;
 }
+
+/* Imaginea obiectului — max 300x300, fara taiere */
 .detail-image img {
     max-width: 300px;
     max-height: 300px;
@@ -508,34 +521,15 @@ tr:hover {
     margin: 0 auto;
 }
 
-/* Placeholder cand nu exista imagine in detalii */
+/* Placeholder afisat cand obiectul nu are imagine in pagina de detalii */
 .no-image {
     color: #bbb;
     font-size: 14px;
     text-align: center;
 }
 
-/* Tabelul cu caracteristicile obiectului */
+/* Tabelul cu toate caracteristicile obiectului */
 .detail-fields {
     width: 100%;
     max-width: 700px;
-}
-
-/* ══════════════════════════════════════════
-   RESPONSIVE — Breakpoints
-══════════════════════════════════════════ */
-@media (max-width: 1100px) {
-    .items-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-@media (max-width: 950px) {
-    .items-layout { flex-direction: column; }
-    .items-body { flex-direction: column; }
-    .sidebar { width: 100%; min-width: 0; }
-    .items-main { width: 100%; }
-    .items-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 500px) {
-    .items-grid { grid-template-columns: 1fr; }
 }
