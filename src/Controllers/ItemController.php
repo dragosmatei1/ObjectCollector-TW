@@ -20,7 +20,7 @@ class ItemController {
         $user = $this->getAuthUser();
         
         if (!$user) {
-            header("Location: login.php");
+            header("Location: login.php?error=not_authenticated");
             exit;
         }
 
@@ -34,7 +34,7 @@ class ItemController {
             $isShared = ($collection->isShared == 1);
 
             if (!$isOwner && !$isShared) {
-                header("Location: login.php");
+                header("Location: index.php?error=private_collection");
                 exit;
             }
 
@@ -65,6 +65,7 @@ class ItemController {
 
             if (!$isOwner && !$isShared) {
                 header('HTTP/1.1 403 Forbidden');
+                http_response_code(403);
                 $this->sendJson(['success' => false, 'message' => 'Acces refuzat. Această colecție este privată.']);
             }
 

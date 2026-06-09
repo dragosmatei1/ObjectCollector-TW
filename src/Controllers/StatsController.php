@@ -14,7 +14,7 @@ class StatsController {
         $user = $token ? $this->jwtService->decodeToken($token) : null;
         
         if (!$user) {
-            header("Location: login.php");
+            header("Location: login.php?error=not_authenticated");
             exit;
         }
 

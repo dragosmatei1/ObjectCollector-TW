@@ -99,9 +99,13 @@ function loadItemsAsync(page = 1) {
 
     fetch(`api.php?action=items&${formData.toString()}`)
         .then(response => {
-            if (response.status === 401 || response.status === 403) {
+            if (response.status === 401) {
                 window.location.href = 'login.php';
                 throw new Error('Redirecting to login...');
+            }
+            if (response.status === 403) {
+                window.location.href = 'index.php';
+                throw new Error('Redirecting to index...');
             }
             if (!response.ok) return response.text().then(text => { throw new Error(text) });
             return response.text();

@@ -17,6 +17,12 @@
             <a href="logout.php">Logout</a>
         </div>
         
+        <?php if (isset($_GET['error']) && $_GET['error'] === 'private_collection'): ?>
+        <div class="alert-success" style="background:#f8d7da; color:#721c24; border-color:#f5c6cb;">
+            ⚠️ Colecția la care ai încercat să accesezi este privată și nu îți este accesibilă.
+        </div>
+        <?php endif; ?>
+
         <h1 style="...">Salut, <?= htmlspecialchars($user['username']) ?>!</h1>
     </div>
 
