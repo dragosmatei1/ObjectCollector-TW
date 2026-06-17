@@ -221,8 +221,9 @@ function showAlert(message, type) {
 }
 
 function escapeHtml(text) {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-    return String(text || '').replace(/[&<>"']/g, function(m) { return map[m]; });
+    const placeholder = document.createElement('div');
+    placeholder.textContent = text;
+    return placeholder.innerHTML;
 }
 
 document.addEventListener('DOMContentLoaded', function() {
