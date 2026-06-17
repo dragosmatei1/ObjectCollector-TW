@@ -8,7 +8,7 @@
 <body>
 
     <div class="menu">
-        <a href="items.php?id=<?= $item->collectionId ?>&page=<?= $page ?>">← Înapoi la colecție</a>
+        <a href="items?id=<?= $item->collectionId ?>&page=<?= $page ?>">← Înapoi la colecție</a>
         <?php if (!$editMode): ?>
             <?php if ($isOwner): ?>
                 <span style="margin: 0 10px;">|</span>

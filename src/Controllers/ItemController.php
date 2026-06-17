@@ -20,7 +20,7 @@ class ItemController {
         $user = $this->getAuthUser();
         
         if (!$user) {
-            header("Location: login.php");
+            header("Location: login");
             exit;
         }
 
@@ -34,7 +34,7 @@ class ItemController {
             $isShared = ($collection->isShared == 1);
 
             if (!$isOwner && !$isShared) {
-                header("Location: login.php");
+                header("Location: login");
                 exit;
             }
 

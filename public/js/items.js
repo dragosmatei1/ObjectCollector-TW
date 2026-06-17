@@ -7,7 +7,7 @@ function toggleSharingAsync(targetStatus) {
     formData.append('collectionId', currentCollectionId);
     formData.append('isShared', targetStatus);
 
-    fetch('api.php?action=items', {
+    fetch('api?action=items', {
         method: 'POST',
         body: formData
     })
@@ -64,7 +64,7 @@ function renderSharingBar(isShared) {
     const container = document.getElementById('sharing-status-container');
     if (!container) return;
 
-    const fullUrl = `http://${window.location.host}/ObjectCollector-TW/public/items.php?id=${currentCollectionId}`;
+    const fullUrl = `http://${window.location.host}/ObjectCollector-TW/public/items?id=${currentCollectionId}`;
 
     if (isShared) {
         container.innerHTML = `
@@ -97,10 +97,10 @@ function loadItemsAsync(page = 1) {
 
     gridContainer.innerHTML = '<p class="no-items">Se încarcă obiectele...</p>';
 
-    fetch(`api.php?action=items&${formData.toString()}`)
+    fetch(`api?action=items&${formData.toString()}`)
         .then(response => {
             if (response.status === 401 || response.status === 403) {
-                window.location.href = 'login.php';
+                window.location.href = 'login';
                 throw new Error('Redirecting to login...');
             }
             if (!response.ok) return response.text().then(text => { throw new Error(text) });
@@ -150,7 +150,7 @@ function loadItemsAsync(page = 1) {
                                     <span class="item-card-country">${escapeHtml(item.originCountry || '—')}</span>
                                     <span class="item-card-value">${valueFormated}</span>
                                 </div>
-                                <a href="item_detail.php?id=${item.itemId}&page=${currentPage}" class="item-card-link">Vezi detalii</a>
+                                <a href="item_detail?id=${item.itemId}&page=${currentPage}" class="item-card-link">Vezi detalii</a>
                             </div>
                         </div>
                     `;
@@ -193,7 +193,7 @@ function renderPagination(currentPage, totalPages) {
 
 function executeImport(formData, formElement) {
     showAlert('Se importă datele...', 'info');
-    fetch('api.php?action=import', {
+    fetch('api?action=import', {
         method: 'POST',
         body: formData
     })
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData(this);
             formData.append('collectionId', currentCollectionId);
 
-            fetch('api.php?action=items', {
+            fetch('api?action=items', {
                 method: 'POST',
                 body: formData
             })

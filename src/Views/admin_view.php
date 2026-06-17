@@ -39,7 +39,7 @@
                     <td style="padding: 10px; border-bottom: 1px solid #eee;"><?= htmlspecialchars($u['role']) ?></td>
                     <td style="padding: 10px; border-bottom: 1px solid #eee;">
                         <?php if ($u['role'] !== 'admin'): ?>
-                            <a href="admin.php?delete_user=<?= $u['userId'] ?>" style="color: red; text-decoration: none; font-weight: bold;">Șterge</a>
+                            <a href="admin?delete_user=<?= $u['userId'] ?>" style="color: red; text-decoration: none; font-weight: bold;">Șterge</a>
                         <?php else: ?>
                             <span style="color: #ccc;">Admin</span>
                         <?php endif; ?>
@@ -50,7 +50,7 @@
         </table>
         
         <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
-        <a href="index.php" style="text-decoration: none; color: #007BFF;">← Înapoi la Colecțiile mele</a>
+        <a href="index" style="text-decoration: none; color: #007BFF;">← Înapoi la Colecțiile mele</a>
     </div>
 </body>
 </html>

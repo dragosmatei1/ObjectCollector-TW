@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <a href="index.php">Înapoi la Dashboard</a>
+    <a href="index">Înapoi la Dashboard</a>
     <h1>Clasament Categorii Populare</h1>
     
     <table>
@@ -21,6 +21,6 @@
         <?php endforeach; ?>
     </table>
 
-    <p>Poți vedea acest clasament și sub formă de <a href="rss.php" target="_blank">Flux RSS</a>.</p>
+    <p>Poți vedea acest clasament și sub formă de <a href="rss" target="_blank">Flux RSS</a>.</p>
 </body>
 </html>

@@ -11,11 +11,11 @@
 
         <div class="items-topbar">
             <div class="menu">
-                <a href="index.php">← Înapoi la Colecții</a>
+                <a href="index">← Înapoi la Colecții</a>
                 <span style="margin: 0 10px;">|</span>
-                <a href="stats.php">Statistici</a>
+                <a href="stats">Statistici</a>
                 <span style="margin: 0 10px;">|</span>
-                <a href="logout.php">Logout</a>
+                <a href="logout">Logout</a>
             </div>
 
             <div id="alert-container"></div>
@@ -25,7 +25,7 @@
                     <?php if ($isShared): ?>
                         <div class="share-bar">
                             <strong>Link partajare:</strong>
-                            <code id="share-link-url"><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items.php?id=" . $colId ?></code>
+                            <code id="share-link-url"><?= "http://" . $_SERVER['HTTP_HOST'] . "/ObjectCollector-TW/public/items?id=" . $colId ?></code>
                             <button class="btn-copy-link badge" style="background-color: #007bff; color: white; cursor: pointer;">Copiază Link</button>
                             <button class="btn-toggle-share badge badge-green" data-status="0" style="border:none; cursor:pointer;">Publică</button>
                         </div>
@@ -102,9 +102,9 @@
             </div>
 
             <div class="export-links" style="margin-top: 16px;">
-                <a href="export.php?type=csv&id=<?= $colId ?>" class="btn-export">⬇ Export CSV</a>
-                <a href="export.php?type=json&id=<?= $colId ?>" class="btn-export">⬇ Export JSON</a>
-                <a href="export.php?type=pdf&id=<?= $colId ?>" class="btn-export">⬇ Export PDF</a>
+                <a href="export?type=csv&id=<?= $colId ?>" class="btn-export">⬇ Export CSV</a>
+                <a href="export?type=json&id=<?= $colId ?>" class="btn-export">⬇ Export JSON</a>
+                <a href="export?type=pdf&id=<?= $colId ?>" class="btn-export">⬇ Export PDF</a>
             </div>
             <?php endif; ?>
 

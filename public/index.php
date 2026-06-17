@@ -5,7 +5,7 @@ require_once '../src/Services/JWTService.php';
 $token = $_COOKIE['auth_token'] ?? null;
 
 if (!$token) {
-    header('Location: login.php');
+    header('Location: login');
     exit;
 }
 
@@ -14,7 +14,7 @@ $user = $jwtService->decodeToken($token);
 
 if (!$user) {
     setcookie("auth_token", "", time() - 3600, "/");
-    header('Location: login.php');
+    header('Location: login');
     exit;
 }
 

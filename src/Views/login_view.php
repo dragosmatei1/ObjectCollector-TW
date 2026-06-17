@@ -12,6 +12,6 @@
         <input type="password" name="password" placeholder="Parolă" required>
         <button type="submit">Intră în cont</button>
     </form>
-    <p>Nu ai cont? <a href="register.php">Înregistrează-te</a></p>
+    <p>Nu ai cont? <a href="register">Înregistrează-te</a></p>
 </body>
 </html>

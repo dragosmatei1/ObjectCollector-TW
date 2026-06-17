@@ -15,7 +15,7 @@ $token = $_COOKIE['auth_token'] ?? null;
 $user = $token ? $jwtService->decodeToken($token) : null;
 
 if (!$user || $user['role'] !== 'admin') {
-    header('Location: index.php');
+    header('Location: index');
     exit;
 }
 

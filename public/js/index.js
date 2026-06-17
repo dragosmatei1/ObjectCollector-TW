@@ -5,7 +5,7 @@ function loadCollectionsAsync(page = 1) {
     const listContainer = document.getElementById('collections-list-container');
     const paginationContainer = document.getElementById('pagination-container');
 
-    fetch(`api.php?action=collections&page=${page}`)
+    fetch(`api?action=collections&page=${page}`)
         .then(response => {
             if (!response.ok) return response.text().then(text => { throw new Error(text) });
             return response.json();
@@ -36,7 +36,7 @@ function loadCollectionsAsync(page = 1) {
                             <div class="item-card-period">${escapeHtml(description)}</div>
                             
                             <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid #f0f0f0;">
-                                <a href="items.php?id=${col.collectionId}" class="item-card-link" style="margin-top: 0; padding-top: 0; text-align: left;">Vezi obiecte →</a>
+                                <a href="items?id=${col.collectionId}" class="item-card-link" style="margin-top: 0; padding-top: 0; text-align: left;">Vezi obiecte →</a>
                                 
                                 <a href="#" class="btn-delete" data-id="${col.collectionId}" style="color: #e74c3c; font-size: 13px; font-weight: 600;">Șterge</a>
                             </div>
@@ -72,7 +72,7 @@ function renderPaginationButtons(currentPage, totalPages) {
 }
 
 function deleteCollectionAsync(collectionId) {
-    fetch(`api.php?action=collections&id=${collectionId}`, {
+    fetch(`api?action=collections&id=${collectionId}`, {
         method: 'DELETE'
     })
     .then(response => response.json())
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             const formData = new FormData(this);
 
-            fetch('api.php?action=collections', {
+            fetch('api?action=collections', {
                 method: 'POST',
                 body: formData
             })

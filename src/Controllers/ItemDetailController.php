@@ -16,7 +16,7 @@ class ItemDetailController {
         $user = $token ? $this->jwtService->decodeToken($token) : null;
         
         if (!$user) {
-            header("Location: login.php");
+            header("Location: login");
             exit;
         }
         
@@ -24,7 +24,7 @@ class ItemDetailController {
         $itemId = $_GET['id'] ?? null;
         
         if (!$itemId) {
-            header("Location: index.php");
+            header("Location: index");
             exit;
         }
 
@@ -38,7 +38,7 @@ class ItemDetailController {
         $isShared = ($collection->isShared == 1);
 
         if (!$isOwner && !$isShared) {
-            header("Location: index.php?error=Acces_Interzis");
+            header("Location: index?error=Acces_Interzis");
             exit;
         }
 
@@ -46,7 +46,7 @@ class ItemDetailController {
             if (!$isOwner) die("Eroare: Nu ai dreptul să editezi acest obiect!");
             
             $this->itemService->editItem($itemId, $_POST, $_FILES['itemImage']);
-            header("Location: item_detail.php?id=$itemId");
+            header("Location: item_detail?id=$itemId");
             exit;
         }
 
@@ -55,9 +55,9 @@ class ItemDetailController {
 
             $collectionId = $this->itemService->deleteItem($itemId);
             if ($collectionId) {
-                header("Location: items.php?id=" . $collectionId);
+                header("Location: items?id=" . $collectionId);
             } else {
-                header("Location: index.php");
+                header("Location: index");
             }
             exit;
         }

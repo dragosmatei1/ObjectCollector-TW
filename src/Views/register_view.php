@@ -13,6 +13,6 @@
         <input type="password" name="password" placeholder="Parolă" required>
         <button type="submit">Înregistrare</button>
     </form>
-    <p>Ai deja cont? <a href="login.php">Loghează-te</a></p>
+    <p>Ai deja cont? <a href="login">Loghează-te</a></p>
 </body>
 </html>

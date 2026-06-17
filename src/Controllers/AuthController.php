@@ -9,7 +9,7 @@ class AuthController {
 
     public function handleLogin() {
         if (isset($_COOKIE['auth_token'])) {
-            header("Location: index.php");
+            header("Location: index");
             exit;
         }
 
@@ -25,7 +25,7 @@ class AuthController {
                     'samesite' => 'Strict'
                 ]);
                 
-                header("Location: index.php");
+                header("Location: index");
                 exit;
             } else {
                 $error = "Date invalide!";
@@ -39,7 +39,7 @@ class AuthController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $this->authService->register($_POST['username'], $_POST['email'], $_POST['password']);
-                header("Location: login.php");
+                header("Location: login");
                 exit;
             } catch (Exception $e) {
                 $error = $e->getMessage();
@@ -50,7 +50,7 @@ class AuthController {
 
     public function handleLogout() {
         setcookie("auth_token", "", time() - 3600, "/");
-        header("Location: login.php");
+        header("Location: login");
         exit;
     }
 }

@@ -2,7 +2,7 @@
 <rss version="2.0">
 <channel>
     <title>Top Categorii</title>
-    <link>http://localhost/ObjectCollector-TW/public/stats.php</link>
+    <link>http://localhost/ObjectCollector-TW/public/stats</link>
     <description>Cele mai populare categorii de obiecte</description>
     <pubDate><?= date('r') ?></pubDate> 
     
@@ -10,7 +10,7 @@
     <item>
         <title><?= htmlspecialchars($row->itemCategory) ?></title>
         <description>Total obiecte înregistrate: <?= $row->total ?></description>
-        <link>http://localhost/ObjectCollector-TW/public/stats.php#<?= urlencode($row->itemCategory) ?></link>
+        <link>http://localhost/ObjectCollector-TW/public/stats#<?= urlencode($row->itemCategory) ?></link>
         <guid isPermaLink="false"><?= md5($row->itemCategory . $row->total) ?></guid> 
     </item>
     <?php endforeach; ?>

@@ -18,13 +18,13 @@ class AdminController {
         $user = $this->getAuthUser();
 
         if (!$user || ($user['role'] ?? '') !== 'admin') {
-            header('Location: index.php');
+            header('Location: index');
             exit;
         }
 
         if (isset($_GET['delete_user'])) {
             $this->adminService->removeUser($_GET['delete_user']);
-            header('Location: admin.php');
+            header('Location: admin');
             exit;
         }
 
